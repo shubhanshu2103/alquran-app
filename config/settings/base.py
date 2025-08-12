@@ -51,8 +51,20 @@ if DATABASES["default"]["ENGINE"] == "django.db.backends.mysql":
     # Ensure we're using TCP connection and not Unix socket
     DATABASES["default"]["OPTIONS"] = {
         "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
-        # Force TCP connection by not using unix_socket
+        # Force TCP connection instead of unix socket (fixes macOS socket issues)
+        "read_default_file": "/dev/null",  # Ignore my.cnf socket settings
+        # Additional options to force TCP and avoid binding issues
+        "charset": "utf8mb4",
+        "use_unicode": True,
     }
+    # Ensure host and port are explicitly set for TCP connection
+    if "HOST" not in DATABASES["default"] or not DATABASES["default"]["HOST"]:
+        DATABASES["default"]["HOST"] = "127.0.0.1"
+    if "PORT" not in DATABASES["default"] or not DATABASES["default"]["PORT"]:
+        DATABASES["default"]["PORT"] = "3306"
+
+    # Force the connection to bind from localhost
+    DATABASES["default"]["OPTIONS"]["local_infile"] = 0
 # https://docs.djangoproject.com/en/stable/ref/settings/#std:setting-DEFAULT_AUTO_FIELD
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 
 if __name__ == "__main__":
+    # Force reading .env file for development
+    os.environ.setdefault("DJANGO_READ_DOT_ENV_FILE", "True")
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.local")
 
     try:
