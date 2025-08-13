@@ -278,7 +278,7 @@ function addPrayerTimeNotification() {
 }
 
 // Initialize prayer notifications
-setTimeout(addPrayerTimeNotification, 2000);
+// setTimeout(addPrayerTimeNotification, 2000);
 
 // Export functions for external use
 window.AlQuranAdmin = {
