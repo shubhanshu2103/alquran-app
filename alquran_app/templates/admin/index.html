@@ -1,0 +1,185 @@
+{% extends "unfold/layouts/base.html" %}
+{% load i18n unfold %}
+
+{% block title %}{% trans "Al-Quran App Dashboard" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <style>
+        .islamic-dashboard-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            border-left: 4px solid #2D5A27;
+        }
+
+        .islamic-dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(45, 90, 39, 0.15);
+        }
+
+        .islamic-stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2D5A27;
+        }
+
+        .islamic-greeting {
+            background: linear-gradient(90deg, #2D5A27, #1B365D);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .quran-verse-display {
+            font-family: 'Amiri', serif;
+            font-size: 1.3rem;
+            direction: rtl;
+            text-align: center;
+            color: #2D5A27;
+            border: 2px solid #D4AF37;
+            border-radius: 8px;
+            padding: 20px;
+            background: rgba(212, 175, 55, 0.05);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col space-y-6 p-6">
+    <!-- Islamic Greeting -->
+    <div class="text-center mb-8">
+        <h1 class="islamic-greeting text-3xl mb-2">
+            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+        </h1>
+        <p class="text-gray-600">
+            السلام عليكم ورحمة الله وبركاته - Welcome to Al-Quran App Administration
+        </p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="islamic-dashboard-card p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Total Surahs</p>
+                    <p class="islamic-stat-number">{{ stats.surahs_count|default:"0" }}</p>
+                </div>
+                <div class="text-3xl text-green-600">📖</div>
+            </div>
+            <p class="text-xs text-gray-500 mt-2">
+                {% if stats.surahs_count %}{{ stats.surahs_count }} of 114 Surahs{% else %}No Surahs added yet{% endif %}
+            </p>
+        </div>
+
+        <div class="islamic-dashboard-card p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Total Verses</p>
+                    <p class="islamic-stat-number">{{ stats.verses_count|default:"0" }}</p>
+                </div>
+                <div class="text-3xl text-blue-600">✨</div>
+            </div>
+            <p class="text-xs text-gray-500 mt-2">
+                {% if stats.verses_count %}{{ stats.verses_count }} verses available{% else %}No verses added yet{% endif %}
+            </p>
+        </div>
+
+        <div class="islamic-dashboard-card p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Reciters</p>
+                    <p class="islamic-stat-number">{{ stats.reciters_count|default:"0" }}</p>
+                </div>
+                <div class="text-3xl text-purple-600">🎙️</div>
+            </div>
+            <p class="text-xs text-gray-500 mt-2">
+                {% if stats.active_reciters %}{{ stats.active_reciters }} active{% else %}No reciters added{% endif %}
+            </p>
+        </div>
+
+        <div class="islamic-dashboard-card p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">User Bookmarks</p>
+                    <p class="islamic-stat-number">{{ stats.bookmarks_count|default:"0" }}</p>
+                </div>
+                <div class="text-3xl text-yellow-600">🔖</div>
+            </div>
+            <p class="text-xs text-gray-500 mt-2">
+                {% if stats.bookmarks_count %}Total user bookmarks{% else %}No bookmarks yet{% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Daily Verse Display -->
+    <div class="islamic-dashboard-card p-8 mb-8">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4 text-center">
+            ☪ آية اليوم - Verse of the Day
+        </h2>
+        <div class="quran-verse-display mb-4">
+            وَمَا خَلَقْتُ الْجِنَّ وَالْإِنسَ إِلَّا لِيَعْبُدُونِ
+        </div>
+        <div class="text-center text-gray-600">
+            <p class="font-medium">"And I did not create the jinn and mankind except to worship Me."</p>
+            <p class="text-sm mt-2">— Quran 51:56 (Adh-Dhariyat)</p>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="islamic-dashboard-card p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">📚 Quick Actions</h3>
+            <div class="space-y-3">
+                <a href="{% url 'admin:alquran_surah_add' %}"
+                   class="block w-full text-left p-3 bg-green-50 hover:bg-green-100 rounded-lg transition-colors">
+                    <strong class="text-green-700">+ Add New Surah</strong>
+                    <br><small class="text-green-600">Add a new chapter to the Quran collection</small>
+                </a>
+                <a href="{% url 'admin:alquran_verse_add' %}"
+                   class="block w-full text-left p-3 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">
+                    <strong class="text-blue-700">+ Add New Verse</strong>
+                    <br><small class="text-blue-600">Add individual verses with translations</small>
+                </a>
+                <a href="{% url 'admin:alquran_reciter_add' %}"
+                   class="block w-full text-left p-3 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors">
+                    <strong class="text-purple-700">+ Add New Reciter</strong>
+                    <br><small class="text-purple-600">Add Quran recitation artists</small>
+                </a>
+            </div>
+        </div>
+
+        <div class="islamic-dashboard-card p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">📊 Recent Activity</h3>
+            <div class="space-y-3">
+                {% if recent_activity %}
+                    {% for activity in recent_activity %}
+                        <div class="flex items-center p-2 bg-gray-50 rounded">
+                            <span class="text-sm">{{ activity.action }}</span>
+                            <span class="text-xs text-gray-500 ml-auto">{{ activity.time|timesince }} ago</span>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-gray-500 py-4">
+                        <p>🌟 No recent activity</p>
+                        <p class="text-sm">Start by adding some Surahs and verses!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Islamic Footer Quote -->
+    <div class="text-center mt-8 p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg">
+        <p class="text-gray-600 italic">
+            "اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ"
+        </p>
+        <p class="text-sm text-gray-500 mt-1">
+            "Read in the name of your Lord who created" - Quran 96:1
+        </p>
+    </div>
+</div>
+{% endblock %}
