@@ -24,7 +24,7 @@ function initIslamicTheme() {
 
     // Add Islamic time display
     // updateIslamicTime();
-    setInterval(updateIslamicTime, 60000); // Update every minute
+    // setInterval(updateIslamicTime, 60000); // Update every minute
 }
 
 function updateIslamicTime() {
