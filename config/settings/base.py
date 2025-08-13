@@ -4,6 +4,8 @@ Base settings to build other settings files upon.
 from pathlib import Path
 
 import environ
+from django.urls import reverse_lazy
+from django.utils.translation import gettext_lazy as _
 
 ROOT_DIR = Path(__file__).resolve(strict=True).parent.parent.parent
 # alquran_app/
@@ -85,6 +87,7 @@ DJANGO_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     # "django.contrib.humanize", # Handy template tags
+    "unfold",  # before django.contrib.admin
     "django.contrib.admin",
     "django.forms",
 ]
@@ -98,10 +101,12 @@ THIRD_PARTY_APPS = [
     "rest_framework.authtoken",
     "corsheaders",
     "drf_spectacular",
+    "unfold.contrib.filters",  # Required for RangeDateFilter
 ]
 
 LOCAL_APPS = [
     "alquran_app.users",
+    "alquran",  # Al-Quran models and admin
     # Your stuff: custom apps go here
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
@@ -326,3 +331,115 @@ SPECTACULAR_SETTINGS = {
 }
 # Your stuff...
 # ------------------------------------------------------------------------------
+
+# django-unfold
+# ------------------------------------------------------------------------------
+# https://github.com/unfoldadmin/django-unfold
+UNFOLD = {
+    # Site settings
+    "SITE_TITLE": "Al-Quran App",
+    "SITE_HEADER": "Al-Quran App Admin",
+    "SITE_URL": "/",
+    "SITE_ICON": {
+        "light": "/static/images/unfold/logo-light.svg",  # light mode
+        "dark": "/static/images/unfold/logo-dark.svg",  # dark mode
+    },
+
+    # Color theme - using Islamic colors
+    "COLORS": {
+        "primary": {
+            "50": "235 244 233",  # Light Islamic green
+            "100": "220 237 216",
+            "200": "188 219 179",
+            "300": "156 201 142",
+            "400": "124 183 105",
+            "500": "45 90 39",    # Main Islamic green (#2D5A27)
+            "600": "36 72 31",
+            "700": "27 54 23",
+            "800": "18 36 15",
+            "900": "9 18 8",
+            "950": "4 9 4"
+        },
+    },
+
+    # Sidebar settings
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": True,
+        "navigation": [
+            {
+                "title": "Navigation",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Dashboard",
+                        "icon": "home",
+                        "link": "/admin/",
+                    },
+                ]
+            },
+            {
+                "title": "User Management",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Users",
+                        "icon": "person",
+                        "link": "/admin/users/user/",
+                    },
+                    {
+                        "title": "Groups",
+                        "icon": "group",
+                        "link": "/admin/auth/group/",
+                    },
+                ]
+            },
+            {
+                "title": "Al-Quran Content",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Surahs",
+                        "icon": "book",
+                        "link": "/admin/alquran/surah/",
+                    },
+                    {
+                        "title": "Verses",
+                        "icon": "format_quote",
+                        "link": "/admin/alquran/verse/",
+                    },
+                    {
+                        "title": "Reciters",
+                        "icon": "mic",
+                        "link": "/admin/alquran/reciter/",
+                    },
+                    {
+                        "title": "Bookmarks",
+                        "icon": "bookmark",
+                        "link": "/admin/alquran/bookmark/",
+                    },
+                ]
+            },
+        ]
+    },
+
+    # Theme settings
+    "THEME": "auto",  # "light", "dark", "auto"
+    "LOGIN": {
+        "image": "/static/images/unfold/login-bg.jpg",
+    },
+
+    # Show/hide elements
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": True,
+
+    # Custom CSS and JS
+    "STYLES": [
+        "/static/css/unfold-custom.css",
+    ],
+    "SCRIPTS": [
+        "/static/js/unfold-custom.js",
+    ],
+}
