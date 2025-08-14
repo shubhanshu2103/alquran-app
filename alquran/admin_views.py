@@ -3,7 +3,7 @@ from django.shortcuts import render
 from django.contrib.auth.decorators import staff_member_required
 from django.utils.decorators import method_decorator
 from django.views.generic import TemplateView
-from alquran.models import Surah, Verse, Reciter, Bookmark
+from alquran.models import Surah, Verse, Bookmark
 
 
 class AlQuranAdminSite(AdminSite):
@@ -20,8 +20,6 @@ class AlQuranAdminSite(AdminSite):
         stats = {
             'surahs_count': Surah.objects.count(),
             'verses_count': Verse.objects.count(),
-            'reciters_count': Reciter.objects.count(),
-            'active_reciters': Reciter.objects.filter(is_active=True).count(),
             'bookmarks_count': Bookmark.objects.count(),
         }
 

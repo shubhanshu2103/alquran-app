@@ -411,11 +411,6 @@ UNFOLD = {
                         "link": "/admin/alquran/verse/",
                     },
                     {
-                        "title": "Reciters",
-                        "icon": "mic",
-                        "link": "/admin/alquran/reciter/",
-                    },
-                    {
                         "title": "Bookmarks",
                         "icon": "bookmark",
                         "link": "/admin/alquran/bookmark/",

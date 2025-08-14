@@ -7,7 +7,7 @@ from unfold.admin import ModelAdmin, TabularInline
 from unfold.contrib.filters.admin import RangeDateFilter
 from unfold.decorators import display
 
-from .models import Surah, Verse, Reciter, Bookmark
+from .models import Surah, Verse, Bookmark
 
 
 class VerseInline(TabularInline):
@@ -186,105 +186,6 @@ class VerseAdmin(ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).select_related('surah')
-
-
-@admin.register(Reciter)
-class ReciterAdmin(ModelAdmin):
-    """Enhanced admin for Reciter model with django-unfold."""
-
-    list_display = [
-        'display_name_with_photo',
-        'country',
-        'recitations_count',
-        'is_active_badge',
-        'created_at'
-    ]
-    list_filter = [
-        'is_active',
-        'country',
-        ('created_at', RangeDateFilter),
-    ]
-    search_fields = ['name', 'name_arabic', 'country', 'biography']
-    ordering = ['name']
-    readonly_fields = ['created_at', 'updated_at']
-
-    fieldsets = (
-        (_('Basic Information'), {
-            'fields': ('name', 'name_arabic', 'country'),
-            'classes': ('tab',),
-        }),
-        (_('Details'), {
-            'fields': ('biography', 'photo'),
-            'classes': ('tab',),
-        }),
-        (_('Status'), {
-            'fields': ('is_active',),
-            'classes': ('tab',),
-        }),
-        (_('Metadata'), {
-            'fields': ('created_at', 'updated_at'),
-            'classes': ('tab', 'collapse'),
-        }),
-    )
-
-    # Unfold specific settings
-    list_filter_submit = True
-    list_fullwidth = True
-
-    actions = ['activate_reciters', 'deactivate_reciters']
-
-    @display(description=_('Reciter'), ordering='name')
-    def display_name_with_photo(self, obj):
-        """Display reciter name with photo thumbnail."""
-        photo_html = ''
-        if obj.photo:
-            photo_html = format_html(
-                '<img src="{}" style="width: 40px; height: 40px; '
-                'border-radius: 50%; object-fit: cover; margin-right: 10px;">',
-                obj.photo.url
-            )
-
-        arabic_name = f'<br><small>{obj.name_arabic}</small>' if obj.name_arabic else ''
-
-        return format_html(
-            '<div style="display: flex; align-items: center;">'
-            '{}<div><strong>{}</strong>{}</div></div>',
-            photo_html,
-            obj.name,
-            arabic_name
-        )
-
-    @display(description=_('Recitations'))
-    def recitations_count(self, obj):
-        """Show number of recitations by this reciter."""
-        # This would need the Recitation model which we haven't created yet
-        return format_html(
-            '<span style="background: #f0f0f0; padding: 2px 6px; '
-            'border-radius: 10px; font-size: 0.9em;">0 recitations</span>'
-        )
-
-    @display(description=_('Status'), boolean=True)
-    def is_active_badge(self, obj):
-        """Display active status as badge."""
-        return obj.is_active
-
-    def activate_reciters(self, request, queryset):
-        """Activate selected reciters."""
-        count = queryset.update(is_active=True)
-        self.message_user(
-            request,
-            f"{count} reciters were successfully activated.",
-        )
-    activate_reciters.short_description = _("Activate selected reciters")
-
-    def deactivate_reciters(self, request, queryset):
-        """Deactivate selected reciters."""
-        count = queryset.update(is_active=False)
-        self.message_user(
-            request,
-            f"{count} reciters were successfully deactivated.",
-        )
-    deactivate_reciters.short_description = _("Deactivate selected reciters")
 
 
 @admin.register(Bookmark)

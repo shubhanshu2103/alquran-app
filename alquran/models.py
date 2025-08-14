@@ -124,61 +124,6 @@ class Verse(models.Model):
         return f"{self.surah.number}:{self.number}"
 
 
-class Reciter(models.Model):
-    """Model for Quran reciters."""
-
-    name = models.CharField(
-        _("Name"),
-        max_length=100,
-        help_text=_("Full name of the reciter")
-    )
-
-    name_arabic = models.CharField(
-        _("Arabic Name"),
-        max_length=100,
-        blank=True,
-        help_text=_("Name in Arabic script")
-    )
-
-    country = models.CharField(
-        _("Country"),
-        max_length=50,
-        blank=True,
-        help_text=_("Country of origin")
-    )
-
-    biography = models.TextField(
-        _("Biography"),
-        blank=True,
-        help_text=_("Brief biography of the reciter")
-    )
-
-    photo = models.ImageField(
-        _("Photo"),
-        upload_to='quran/reciters/',
-        blank=True,
-        null=True,
-        help_text=_("Photo of the reciter")
-    )
-
-    is_active = models.BooleanField(
-        _("Is Active"),
-        default=True,
-        help_text=_("Whether this reciter is currently active")
-    )
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        verbose_name = _("Reciter")
-        verbose_name_plural = _("Reciters")
-        ordering = ['name']
-
-    def __str__(self):
-        return self.name
-
-
 class Bookmark(models.Model):
     """Model for user bookmarks of verses."""
 
