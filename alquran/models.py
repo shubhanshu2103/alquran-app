@@ -110,13 +110,6 @@ class Verse(models.Model):
         help_text=_("Commentary or explanation of the verse")
     )
 
-    audio_file = models.FileField(
-        _("Audio File"),
-        upload_to='quran/audio/verses/',
-        blank=True,
-        null=True,
-        help_text=_("Audio recitation of the verse")
-    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

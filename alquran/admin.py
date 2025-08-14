@@ -14,7 +14,7 @@ class VerseInline(TabularInline):
     """Inline admin for verses within a Surah."""
     model = Verse
     extra = 0
-    fields = ['number', 'text_arabic', 'translation_english', 'audio_file']
+    fields = ['number', 'text_arabic', 'translation_english']
     readonly_fields = ['created_at', 'updated_at']
 
     def get_queryset(self, request):
@@ -110,13 +110,11 @@ class VerseAdmin(ModelAdmin):
         'display_reference',
         'display_arabic_preview',
         'display_translation_preview',
-        'has_audio',
         'created_at'
     ]
     list_filter = [
         'surah',
-        ('created_at', RangeDateFilter),
-        'audio_file',
+        ('created_at', RangeDateFilter)
     ]
     search_fields = [
         'text_arabic',
@@ -142,7 +140,7 @@ class VerseAdmin(ModelAdmin):
             'classes': ('tab',),
         }),
         (_('Commentary & Media'), {
-            'fields': ('tafsir', 'audio_file'),
+            'fields': ('tafsir',),
             'classes': ('tab',),
         }),
         (_('Metadata'), {
@@ -185,11 +183,6 @@ class VerseAdmin(ModelAdmin):
         if len(translation) > 80:
             translation = translation[:80] + '...'
         return format_html('<div style="font-style: italic;">{}</div>', translation)
-
-    @display(description=_('Audio'), boolean=True)
-    def has_audio(self, obj):
-        """Show if verse has audio file."""
-        return bool(obj.audio_file)
 
     def get_queryset(self, request):
         return super().get_queryset(request).select_related('surah')
