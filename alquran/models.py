@@ -92,12 +92,6 @@ class Verse(models.Model):
         help_text=_("Latin transliteration of the Arabic text")
     )
 
-    translation_english = models.TextField(
-        _("English Translation"),
-        blank=True,
-        help_text=_("English translation of the verse")
-    )
-
     translation_indonesian = models.TextField(
         _("Indonesian Translation"),
         blank=True,
@@ -110,6 +104,23 @@ class Verse(models.Model):
         help_text=_("Commentary or explanation of the verse")
     )
 
+    tauhid_akidah = models.TextField(
+        _("Tauhid Akidah"),
+        blank=True,
+        help_text=_("Content related to Tauhid and Islamic creed")
+    )
+
+    fiqh_muamalah = models.TextField(
+        _("Fiqh Muamalah"),
+        blank=True,
+        help_text=_("Content related to Islamic jurisprudence and transactions")
+    )
+
+    tarikh = models.TextField(
+        _("Tarikh"),
+        blank=True,
+        help_text=_("Historical context and background")
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

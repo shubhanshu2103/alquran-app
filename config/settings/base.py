@@ -378,30 +378,30 @@ UNFOLD = {
                     },
                 ]
             },
-            {
-                "title": "User Management",
-                "separator": True,
-                "collapsible": True,
-                "items": [
-                    {
-                        "title": "Users",
-                        "icon": "person",
-                        "link": "/admin/users/user/",
-                    },
-                    {
-                        "title": "Groups",
-                        "icon": "group",
-                        "link": "/admin/auth/group/",
-                    },
-                ]
-            },
+            # {
+            #     "title": "User Management",
+            #     "separator": True,
+            #     "collapsible": True,
+            #     "items": [
+            #         {
+            #             "title": "Users",
+            #             "icon": "person",
+            #             "link": "/admin/users/user/",
+            #         },
+            #         {
+            #             "title": "Groups",
+            #             "icon": "group",
+            #             "link": "/admin/auth/group/",
+            #         },
+            #     ]
+            # },
             {
                 "title": "Al-Quran Content",
                 "separator": True,
                 "collapsible": True,
                 "items": [
                     {
-                        "title": "Surahs",
+                        "title": "Surah",
                         "icon": "book",
                         "link": "/admin/alquran/surah/",
                     },
@@ -409,11 +409,6 @@ UNFOLD = {
                         "title": "Verses",
                         "icon": "format_quote",
                         "link": "/admin/alquran/verse/",
-                    },
-                    {
-                        "title": "Bookmarks",
-                        "icon": "bookmark",
-                        "link": "/admin/alquran/bookmark/",
                     },
                 ]
             },

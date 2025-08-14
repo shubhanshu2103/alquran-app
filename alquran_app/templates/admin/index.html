@@ -61,7 +61,7 @@
     </div>
 
     <!-- Statistics Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mb-8">
         <div class="islamic-dashboard-card p-6">
             <div class="flex items-center justify-between">
                 <div>
@@ -88,7 +88,7 @@
             </p>
         </div>
 
-        <div class="islamic-dashboard-card p-6">
+        {% comment %} <div class="islamic-dashboard-card p-6">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-600">User Bookmarks</p>
@@ -99,7 +99,7 @@
             <p class="text-xs text-gray-500 mt-2">
                 {% if stats.bookmarks_count %}Total user bookmarks{% else %}No bookmarks yet{% endif %}
             </p>
-        </div>
+        </div> {% endcomment %}
     </div>
 
     {% comment %} <!-- Daily Verse Display -->

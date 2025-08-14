@@ -14,7 +14,7 @@ class VerseInline(TabularInline):
     """Inline admin for verses within a Surah."""
     model = Verse
     extra = 0
-    fields = ['number', 'text_arabic', 'translation_english']
+    fields = ['number', 'text_arabic', 'translation_indonesian', 'text_transliteration', 'tafsir', 'tauhid_akidah', 'fiqh_muamalah', 'tarikh']
     readonly_fields = ['created_at', 'updated_at']
 
     def get_queryset(self, request):
@@ -49,10 +49,6 @@ class SurahAdmin(ModelAdmin):
         (_('Details'), {
             'fields': ('revelation_type', 'verse_count', 'description'),
             'classes': ('tab',),
-        }),
-        (_('Metadata'), {
-            'fields': ('created_at', 'updated_at'),
-            'classes': ('tab', 'collapse'),
         }),
     )
 
@@ -118,10 +114,12 @@ class VerseAdmin(ModelAdmin):
     ]
     search_fields = [
         'text_arabic',
-        'translation_english',
         'translation_indonesian',
         'text_transliteration',
-        'tafsir'
+        'tafsir',
+        'tauhid_akidah',
+        'fiqh_muamalah',
+        'tarikh'
     ]
     ordering = ['surah__number', 'number']
     readonly_fields = ['created_at', 'updated_at']
@@ -136,16 +134,12 @@ class VerseAdmin(ModelAdmin):
             'classes': ('tab',),
         }),
         (_('Translations'), {
-            'fields': ('translation_english', 'translation_indonesian'),
+            'fields': ('translation_indonesian',),
             'classes': ('tab',),
         }),
         (_('Commentary & Media'), {
-            'fields': ('tafsir',),
+            'fields': ('tafsir', 'tauhid_akidah', 'fiqh_muamalah', 'tarikh'),
             'classes': ('tab',),
-        }),
-        (_('Metadata'), {
-            'fields': ('created_at', 'updated_at'),
-            'classes': ('tab', 'collapse'),
         }),
     )
 
@@ -179,7 +173,7 @@ class VerseAdmin(ModelAdmin):
     @display(description=_('Translation'))
     def display_translation_preview(self, obj):
         """Display truncated translation."""
-        translation = obj.translation_english or obj.translation_indonesian or ''
+        translation = obj.translation_indonesian or ''
         if len(translation) > 80:
             translation = translation[:80] + '...'
         return format_html('<div style="font-style: italic;">{}</div>', translation)
@@ -208,7 +202,7 @@ class BookmarkAdmin(ModelAdmin):
         'user__username',
         'user__email',
         'verse__text_arabic',
-        'verse__translation_english',
+        'verse__translation_indonesian',
         'notes',
         'tags'
     ]
