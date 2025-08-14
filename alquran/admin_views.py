@@ -50,15 +50,12 @@ class DashboardView(TemplateView):
             'stats': {
                 'surahs_count': Surah.objects.count(),
                 'verses_count': Verse.objects.count(),
-                'reciters_count': Reciter.objects.count(),
-                'active_reciters': Reciter.objects.filter(is_active=True).count(),
                 'bookmarks_count': Bookmark.objects.count(),
                 'makki_surahs': Surah.objects.filter(revelation_type='makki').count(),
                 'madani_surahs': Surah.objects.filter(revelation_type='madani').count(),
             },
             'recent_surahs': Surah.objects.order_by('-created_at')[:5],
             'recent_verses': Verse.objects.select_related('surah').order_by('-created_at')[:5],
-            'featured_reciters': Reciter.objects.filter(is_active=True).order_by('-created_at')[:3],
         })
 
         return context
