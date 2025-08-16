@@ -84,15 +84,12 @@
                 <a href="{% url 'users:detail' user.username %}" class="text-gray-600 hover:text-islamic-green px-3 py-2 rounded-md text-sm font-medium">
                   Profil
                 </a>
-                <a href="{% url 'account_logout' %}" class="bg-islamic-green text-white hover:bg-islamic-blue px-4 py-2 rounded-md text-sm font-medium">
+                <a href="/admin/logout/" class="bg-islamic-green text-white hover:bg-islamic-blue px-4 py-2 rounded-md text-sm font-medium">
                   Keluar
                 </a>
               {% else %}
-                <a href="{% url 'account_login' %}" class="text-gray-600 hover:text-islamic-green px-3 py-2 rounded-md text-sm font-medium">
+                <a href="/admin/" class="bg-islamic-green text-white hover:bg-islamic-blue px-4 py-2 rounded-md text-sm font-medium">
                   Masuk
-                </a>
-                <a href="{% url 'account_signup' %}" class="bg-islamic-green text-white hover:bg-islamic-blue px-4 py-2 rounded-md text-sm font-medium">
-                  Daftar
                 </a>
               {% endif %}
             </div>
@@ -109,15 +106,12 @@
               <a href="{% url 'users:detail' user.username %}" class="block text-gray-600 hover:text-islamic-green px-3 py-2 rounded-md text-base font-medium">
                 Profil
               </a>
-              <a href="{% url 'account_logout' %}" class="block bg-islamic-green text-white hover:bg-islamic-blue px-3 py-2 rounded-md text-base font-medium">
+              <a href="/admin/logout/" class="block bg-islamic-green text-white hover:bg-islamic-blue px-3 py-2 rounded-md text-base font-medium">
                 Keluar
               </a>
             {% else %}
-              <a href="{% url 'account_login' %}" class="block text-gray-600 hover:text-islamic-green px-3 py-2 rounded-md text-base font-medium">
+              <a href="/admin/" class="block bg-islamic-green text-white hover:bg-islamic-blue px-3 py-2 rounded-md text-base font-medium">
                 Masuk
-              </a>
-              <a href="{% url 'account_signup' %}" class="block bg-islamic-green text-white hover:bg-islamic-blue px-3 py-2 rounded-md text-base font-medium">
-                Daftar
               </a>
             {% endif %}
           </div>
