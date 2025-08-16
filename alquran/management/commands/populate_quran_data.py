@@ -1,12 +1,12 @@
 from django.core.management.base import BaseCommand
 from django.db import transaction
-from alquran.models import Surah, Verse, Reciter
+from alquran.models import Surah, Verse, Bookmark
 
 
 class Command(BaseCommand):
     """Management command to populate sample Al-Quran data."""
 
-    help = 'Populate the database with sample Al-Quran data for testing the admin interface'
+    help = 'Populate the database with sample Al-Quran data for testing the admin interface (Surahs, Verses, and Bookmarks)'
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -15,9 +15,9 @@ class Command(BaseCommand):
             help='Only create Surahs without verses',
         )
         parser.add_argument(
-            '--reciters-only',
+            '--bookmarks',
             action='store_true',
-            help='Only create sample reciters',
+            help='Create sample bookmarks (requires existing users and verses)',
         )
 
     def handle(self, *args, **options):
@@ -28,14 +28,13 @@ class Command(BaseCommand):
         )
 
         with transaction.atomic():
-            if options['reciters_only']:
-                self.create_sample_reciters()
-            elif options['surahs_only']:
+            if options['surahs_only']:
                 self.create_sample_surahs()
+            elif options['bookmarks']:
+                self.create_sample_bookmarks()
             else:
                 self.create_sample_surahs()
                 self.create_sample_verses()
-                self.create_sample_reciters()
 
         self.stdout.write(
             self.style.SUCCESS('✅ Sample data population completed successfully!')
@@ -147,50 +146,71 @@ class Command(BaseCommand):
                 'number': 1,
                 'text_arabic': 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
                 'text_transliteration': 'Bismillahi-r-rahmani-r-rahim',
-                'translation_english': 'In the name of Allah, the Entirely Merciful, the Especially Merciful.',
                 'translation_indonesian': 'Dengan menyebut nama Allah Yang Maha Pemurah lagi Maha Penyayang.',
+                'tafsir': 'Pembukaan dengan menyebut nama Allah yang Maha Pemurah dan Penyayang.',
+                'tauhid_akidah': 'Mengawali segala amal dengan nama Allah menunjukkan ketauhidan.',
+                'fiqh_muamalah': 'Sunnah memulai setiap pekerjaan dengan basmalah.',
+                'tarikh': 'Basmalah diturunkan sebagai pembuka setiap surah kecuali At-Taubah.',
             },
             {
                 'number': 2,
                 'text_arabic': 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
                 'text_transliteration': 'Alhamdu lillahi rabbi-l-alamin',
-                'translation_english': '[All] praise is [due] to Allah, Lord of the worlds.',
                 'translation_indonesian': 'Segala puji bagi Allah, Tuhan semesta alam.',
+                'tafsir': 'Pujian kepada Allah yang merupakan Tuhan semesta alam.',
+                'tauhid_akidah': 'Allah adalah satu-satunya yang berhak dipuji dan disembah.',
+                'fiqh_muamalah': 'Mengajarkan untuk selalu bersyukur dalam setiap keadaan.',
+                'tarikh': 'Ayat ini menegaskan keesaan Allah sebagai Tuhan seluruh alam.',
             },
             {
                 'number': 3,
                 'text_arabic': 'الرَّحْمَٰنِ الرَّحِيمِ',
                 'text_transliteration': 'Ar-rahmani-r-rahim',
-                'translation_english': 'The Entirely Merciful, the Especially Merciful.',
                 'translation_indonesian': 'Maha Pemurah lagi Maha Penyayang.',
+                'tafsir': 'Sifat Rahman dan Rahim menunjukkan kasih sayang Allah yang luas.',
+                'tauhid_akidah': 'Dua sifat Allah yang menunjukkan kemahakasihan-Nya.',
+                'fiqh_muamalah': 'Mengajarkan untuk berbelas kasih dalam bermuamalah.',
+                'tarikh': 'Sifat-sifat ini disebutkan berulang dalam Al-Quran.',
             },
             {
                 'number': 4,
                 'text_arabic': 'مَالِكِ يَوْمِ الدِّينِ',
                 'text_transliteration': 'Maliki yawmi-d-din',
-                'translation_english': 'Sovereign of the Day of Recompense.',
                 'translation_indonesian': 'Yang menguasai hari pembalasan.',
+                'tafsir': 'Allah adalah penguasa mutlak di hari pembalasan.',
+                'tauhid_akidah': 'Keyakinan akan hari akhir dan pembalasan Allah.',
+                'fiqh_muamalah': 'Mengajarkan tanggung jawab atas setiap perbuatan.',
+                'tarikh': 'Konsep hari pembalasan adalah dasar kepercayaan Islam.',
             },
             {
                 'number': 5,
                 'text_arabic': 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
                 'text_transliteration': 'Iyyaka na\'budu wa iyyaka nasta\'in',
-                'translation_english': 'It is You we worship and You we ask for help.',
                 'translation_indonesian': 'Hanya kepada Engkau kami menyembah dan hanya kepada Engkau kami meminta pertolongan.',
+                'tafsir': 'Pengakuan untuk hanya menyembah dan meminta pertolongan kepada Allah.',
+                'tauhid_akidah': 'Inti tauhid: hanya Allah yang disembah dan dimintai pertolongan.',
+                'fiqh_muamalah': 'Dalam setiap urusan, hanya kepada Allah kita meminta pertolongan.',
+                'tarikh': 'Ayat ini merupakan inti dari ajaran Islam tentang ketauhidan.',
             },
             {
                 'number': 6,
                 'text_arabic': 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ',
                 'text_transliteration': 'Ihdina-s-sirata-l-mustaqim',
-                'translation_english': 'Guide us to the straight path.',
                 'translation_indonesian': 'Tunjukilah kami jalan yang lurus.',
+                'tafsir': 'Doa untuk mendapat petunjuk ke jalan yang benar.',
+                'tauhid_akidah': 'Meminta hidayah hanya dari Allah untuk mengikuti jalan yang benar.',
+                'fiqh_muamalah': 'Pentingnya selalu meminta petunjuk dalam setiap keputusan.',
+                'tarikh': 'Jalan lurus adalah jalan para nabi dan orang-orang saleh.',
             },
             {
                 'number': 7,
                 'text_arabic': 'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ',
                 'text_transliteration': 'Sirata-lladhina an\'amta \'alayhim ghayri-l-maghdubi \'alayhim wa la-d-dallin',
-                'translation_english': 'The path of those upon whom You have bestowed favor, not of those who have evoked [Your] anger or of those who are astray.',
                 'translation_indonesian': '(yaitu) jalan orang-orang yang telah Engkau anugerahkan nikmat kepada mereka; bukan (jalan) mereka yang dimurkai dan bukan (pula jalan) mereka yang sesat.',
+                'tafsir': 'Penjelasan tentang jalan lurus: jalan orang-orang yang diberi nikmat Allah.',
+                'tauhid_akidah': 'Membedakan antara jalan yang benar dan jalan yang sesat.',
+                'fiqh_muamalah': 'Mengikuti teladan orang-orang saleh dalam bermuamalah.',
+                'tarikh': 'Merujuk pada jalan para nabi, syuhada, dan orang-orang saleh.',
             }
         ]
 
@@ -212,61 +232,76 @@ class Command(BaseCommand):
             self.style.SUCCESS(f'✨ Created {created_count} new verses')
         )
 
-    def create_sample_reciters(self):
-        """Create sample reciters."""
+    def create_sample_bookmarks(self):
+        """Create sample bookmarks for existing users and verses."""
 
-        self.stdout.write('🎙️ Creating sample reciters...')
+        from alquran_app.users.models import User
 
-        sample_reciters = [
+        self.stdout.write('🔖 Creating sample bookmarks...')
+
+        # Check if there are any users
+        users = User.objects.all()[:3]  # Get up to 3 users
+        if not users.exists():
+            self.stdout.write(
+                self.style.WARNING('No users found. Please create users first to add bookmarks.')
+            )
+            return
+
+        # Check if there are any verses
+        verses = Verse.objects.all()[:10]  # Get up to 10 verses
+        if not verses.exists():
+            self.stdout.write(
+                self.style.WARNING('No verses found. Please create verses first to add bookmarks.')
+            )
+            return
+
+        sample_bookmarks_data = [
             {
-                'name': 'Sheikh Abdul Rahman Al-Sudais',
-                'name_arabic': 'عبد الرحمن السديس',
-                'country': 'Saudi Arabia',
-                'biography': 'Imam of the Grand Mosque in Mecca, known for his beautiful recitation.',
-                'is_active': True,
+                'notes': 'Ayat pembuka yang sangat indah dan bermakna.',
+                'tags': 'pembuka, basmalah, favorit',
+                'is_favorite': True,
             },
             {
-                'name': 'Sheikh Saad Al-Ghamdi',
-                'name_arabic': 'سعد الغامدي',
-                'country': 'Saudi Arabia',
-                'biography': 'One of the most popular Quran reciters in the Islamic world.',
-                'is_active': True,
+                'notes': 'Ayat tentang memuji Allah.',
+                'tags': 'pujian, hamdallah',
+                'is_favorite': False,
             },
             {
-                'name': 'Sheikh Mishary Rashid Al-Afasy',
-                'name_arabic': 'مشاري راشد العفاسي',
-                'country': 'Kuwait',
-                'biography': 'Renowned Kuwaiti Quran reciter and imam.',
-                'is_active': True,
+                'notes': 'Doa untuk mendapat petunjuk.',
+                'tags': 'doa, petunjuk, hidayah',
+                'is_favorite': True,
             },
             {
-                'name': 'Sheikh Maher Al-Muaiqly',
-                'name_arabic': 'ماهر المعيقلي',
-                'country': 'Saudi Arabia',
-                'biography': 'Imam of the Prophet\'s Mosque in Medina.',
-                'is_active': True,
+                'notes': 'Ayat tentang sifat-sifat Allah.',
+                'tags': 'sifat-allah, rahman, rahim',
+                'is_favorite': False,
             },
             {
-                'name': 'Sheikh Yasser Al-Dosari',
-                'name_arabic': 'ياسر الدوسري',
-                'country': 'Saudi Arabia',
-                'biography': 'Young and talented Quran reciter.',
-                'is_active': True,
-            }
+                'notes': 'Ayat tentang hari pembalasan.',
+                'tags': 'hari-akhir, pembalasan',
+                'is_favorite': False,
+            },
         ]
 
         created_count = 0
-        for reciter_data in sample_reciters:
-            reciter, created = Reciter.objects.get_or_create(
-                name=reciter_data['name'],
-                defaults=reciter_data
-            )
-            if created:
-                created_count += 1
-                self.stdout.write(f'  ✓ Created reciter: {reciter.name}')
-            else:
-                self.stdout.write(f'  - Reciter {reciter.name} already exists')
+        for user in users:
+            for i, verse in enumerate(verses[:5]):  # Create 5 bookmarks per user
+                if i < len(sample_bookmarks_data):
+                    bookmark_data = sample_bookmarks_data[i].copy()
+                    bookmark_data['user'] = user
+                    bookmark_data['verse'] = verse
+
+                    bookmark, created = Bookmark.objects.get_or_create(
+                        user=user,
+                        verse=verse,
+                        defaults=bookmark_data
+                    )
+                    if created:
+                        created_count += 1
+                        self.stdout.write(f'  ✓ Created bookmark for {user.username} - {verse}')
+                    else:
+                        self.stdout.write(f'  - Bookmark for {user.username} - {verse} already exists')
 
         self.stdout.write(
-            self.style.SUCCESS(f'🎙️ Created {created_count} new reciters')
+            self.style.SUCCESS(f'🔖 Created {created_count} new bookmarks')
         )
