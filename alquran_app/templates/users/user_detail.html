@@ -1,34 +1,167 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}User: {{ object.username }}{% endblock %}
+{% block title %}Profil: {{ object.username }}{% endblock %}
 
 {% block content %}
-<div class="container">
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <!-- Header Section -->
+  <div class="bg-gradient-to-r from-islamic-green to-islamic-blue rounded-2xl p-8 mb-8 text-white shadow-lg">
+    <div class="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6">
+      <!-- Profile Avatar -->
+      <div class="w-24 h-24 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm border-2 border-white/30">
+        <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+        </svg>
+      </div>
 
-  <div class="row">
-    <div class="col-sm-12">
+      <!-- Profile Info -->
+      <div class="text-center md:text-left flex-1">
+        <h1 class="text-3xl font-bold mb-2">{{ object.name|default:object.username }}</h1>
+        <p class="text-white/80 text-lg">@{{ object.username }}</p>
+        <div class="mt-4 flex flex-wrap justify-center md:justify-start gap-2">
+          <span class="bg-white/20 px-3 py-1 rounded-full text-sm backdrop-blur-sm">
+            📖 Muslim
+          </span>
+          <span class="bg-white/20 px-3 py-1 rounded-full text-sm backdrop-blur-sm">
+            🕌 Al-Quran Reader
+          </span>
+        </div>
+      </div>
 
-      <h2>{{ object.username }}</h2>
-      {% if object.name %}
-        <p>{{ object.name }}</p>
-      {% endif %}
+      <!-- Join Date -->
+      <div class="text-center">
+        <p class="text-white/60 text-sm">Bergabung sejak</p>
+        <p class="text-white font-semibold">{{ object.date_joined|date:"F Y" }}</p>
+      </div>
     </div>
   </div>
 
-{% if object == request.user %}
-<!-- Action buttons -->
-<div class="row">
+  <!-- Content Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Main Content -->
+    <div class="lg:col-span-2 space-y-6">
+      <!-- Profile Stats -->
+      {% comment %} <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6"> {% endcomment %}
+        {% comment %} <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+          <svg class="w-5 h-5 text-islamic-green mr-2" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Statistik Aktivitas
+        </h2> {% endcomment %}
 
-  <div class="col-sm-12">
-    <a class="btn btn-primary" href="{% url 'users:update' %}" role="button">My Info</a>
-    <a class="btn btn-primary" href="{% url 'account_email' %}" role="button">E-Mail</a>
-    <!-- Your Stuff: Custom user template urls -->
+        {% comment %} <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div class="text-center p-4 bg-green-50 rounded-lg border border-green-100">
+            <div class="text-2xl font-bold text-islamic-green">0</div>
+            <div class="text-sm text-gray-600">Surat Dibaca</div>
+          </div>
+          <div class="text-center p-4 bg-blue-50 rounded-lg border border-blue-100">
+            <div class="text-2xl font-bold text-islamic-blue">0</div>
+            <div class="text-sm text-gray-600">Bookmark</div>
+          </div>
+          <div class="text-center p-4 bg-yellow-50 rounded-lg border border-yellow-100">
+            <div class="text-2xl font-bold text-yellow-600">0</div>
+            <div class="text-sm text-gray-600">Catatan</div>
+          </div>
+        </div> {% endcomment %}
+      {% comment %} </div> {% endcomment %}
+
+      <!-- Recent Activity -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+          <svg class="w-5 h-5 text-islamic-green mr-2" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+          </svg>
+          Aktivitas Terbaru
+        </h2>
+
+        <div class="space-y-4">
+          <div class="flex items-center p-4 bg-gray-50 rounded-lg">
+            <div class="w-2 h-2 bg-islamic-green rounded-full mr-4"></div>
+            <div class="flex-1">
+              <p class="text-gray-800">Selamat datang di Al-Quran App!</p>
+              <p class="text-gray-500 text-sm">{{ object.date_joined|timesince }} yang lalu</p>
+            </div>
+          </div>
+
+          <div class="text-center py-8 text-gray-500">
+            <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2H4zm2 6a2 2 0 104 0 2 2 0 00-4 0zm6 0a2 2 0 104 0 2 2 0 00-4 0z" clip-rule="evenodd"/>
+            </svg>
+            <p>Belum ada aktivitas lainnya</p>
+            <p class="text-sm">Mulai membaca Al-Quran untuk melihat aktivitas Anda</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-6">
+      {% if object == request.user %}
+      <!-- Quick Actions -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+          <svg class="w-5 h-5 text-islamic-green mr-2" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.532 1.532 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/>
+          </svg>
+          Pengaturan
+        </h3>
+
+        <div class="space-y-3">
+          <a href="{% url 'users:update' %}"
+             class="block w-full bg-islamic-green text-white text-center py-3 px-4 rounded-lg hover:bg-islamic-blue transition-colors duration-200 font-medium">
+            <svg class="w-4 h-4 inline mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/>
+            </svg>
+            Edit Profil
+          </a>
+
+          <a href="{% url 'account_change_password' %}"
+             class="block w-full bg-gray-100 text-gray-700 text-center py-3 px-4 rounded-lg hover:bg-gray-200 transition-colors duration-200 font-medium">
+            <svg class="w-4 h-4 inline mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+            </svg>
+            Ubah Password
+          </a>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Islamic Reminder -->
+      {% comment %} <div class="bg-gradient-to-br from-islamic-green/10 to-islamic-blue/10 rounded-xl border border-islamic-green/20 p-6">
+        <div class="text-center">
+          <div class="w-16 h-16 bg-islamic-green/20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-islamic-green" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" clip-rule="evenodd"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-islamic-green mb-2">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</h3>
+          <p class="text-gray-600 text-sm leading-relaxed">
+            "Dan Kami turunkan dari Al-Quran suatu yang menjadi penawar dan rahmat bagi orang-orang yang beriman."
+          </p>
+          <p class="text-islamic-blue font-medium text-sm mt-2">- Al-Isra: 82</p>
+        </div>
+      </div> {% endcomment %}
+
+      <!-- Quick Stats -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 class="text-lg font-bold text-gray-800 mb-4">Info Akun</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between">
+            <span class="text-gray-600">Status:</span>
+            <span class="text-green-600 font-medium">Aktif</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Bergabung:</span>
+            <span class="text-gray-800">{{ object.date_joined|date:"d M Y" }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Terakhir login:</span>
+            <span class="text-gray-800">{{ object.last_login|date:"d M Y"|default:"Belum pernah" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-
-</div>
-<!-- End Action buttons -->
-{% endif %}
-
 </div>
 {% endblock content %}
