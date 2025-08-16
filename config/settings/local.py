@@ -56,5 +56,12 @@ INTERNAL_IPS = ["127.0.0.1", "10.0.2.2"]
 # https://django-extensions.readthedocs.io/en/latest/installation_instructions.html#configuration
 INSTALLED_APPS += ["django_extensions"]  # noqa F405
 
+# CSRF Settings for Development
+# ------------------------------------------------------------------------------
+# Allow CSRF cookies to be accessed by JavaScript in development
+CSRF_COOKIE_HTTPONLY = False
+# Ensure CSRF cookie is sent with same-site requests
+CSRF_COOKIE_SAMESITE = 'Lax'
+
 # Your stuff...
 # ------------------------------------------------------------------------------
