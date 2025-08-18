@@ -45,6 +45,30 @@ To run the tests, check your test coverage, and generate an HTML coverage report
 
 Moved to [Live reloading and SASS compilation](https://cookiecutter-django.readthedocs.io/en/latest/developing-locally.html#sass-compilation-live-reloading).
 
+## Data Management
+
+This project includes management commands for populating and importing Al-Quran data:
+
+### Quick Start
+
+```bash
+# 1. Create all 114 Surahs
+python manage.py populate_quran_data --surahs-only
+
+# 2. Import verses from Excel
+python manage.py import_excel_verses
+
+# 3. (Optional) Create sample bookmarks
+python manage.py populate_quran_data --bookmarks
+```
+
+### Available Commands
+
+- **`populate_quran_data`** - Creates Surahs and sample verses
+- **`import_excel_verses`** - Imports complete verses data from Excel file with theme system
+
+For detailed documentation, see [DATA_MANAGEMENT.md](DATA_MANAGEMENT.md).
+
 ## Deployment
 
 The following details how to deploy this application.
