@@ -3,6 +3,28 @@ from django.utils.translation import gettext_lazy as _
 from django.urls import reverse
 
 
+class Theme(models.Model):
+    """Model for Quran themes/topics."""
+
+    theme_name = models.CharField(
+        _("Theme Name"),
+        max_length=100,
+        unique=True,
+        help_text=_("Name of the theme or topic")
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("Theme")
+        verbose_name_plural = _("Themes")
+        ordering = ['theme_name']
+
+    def __str__(self):
+        return self.theme_name
+
+
 class Surah(models.Model):
     """Model for Quran Surahs (Chapters)."""
 
@@ -74,6 +96,14 @@ class Verse(models.Model):
         on_delete=models.CASCADE,
         related_name='verses',
         verbose_name=_("Surah")
+    )
+
+    themes = models.ManyToManyField(
+        Theme,
+        blank=True,
+        related_name='verses',
+        verbose_name=_("Themes"),
+        help_text=_("Themes or topics associated with this verse")
     )
 
     number = models.PositiveIntegerField(

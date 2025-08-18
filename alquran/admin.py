@@ -7,7 +7,37 @@ from unfold.admin import ModelAdmin, TabularInline
 from unfold.contrib.filters.admin import RangeDateFilter
 from unfold.decorators import display
 
-from .models import Surah, Verse, Bookmark
+from .models import Surah, Verse, Bookmark, Theme
+
+
+@admin.register(Theme)
+class ThemeAdmin(ModelAdmin):
+    """Enhanced admin for Theme model with django-unfold."""
+
+    list_display = [
+        'theme_name',
+        'verses_count',
+        'created_at'
+    ]
+    search_fields = ['theme_name']
+    ordering = ['theme_name']
+    readonly_fields = ['created_at', 'updated_at']
+
+    fieldsets = (
+        (_('Basic Information'), {
+            'fields': ('theme_name',),
+            'classes': ('tab',),
+        }),
+        (_('Timestamps'), {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('tab',),
+        }),
+    )
+
+    @display(description=_("Verses Count"))
+    def verses_count(self, obj):
+        """Display the count of verses for this theme."""
+        return obj.verses.count()
 
 
 class VerseInline(TabularInline):
@@ -104,12 +134,14 @@ class VerseAdmin(ModelAdmin):
 
     list_display = [
         'display_reference',
+        'display_themes',
         'display_arabic_preview',
         'display_translation_preview',
         'created_at'
     ]
     list_filter = [
         'surah',
+        'themes',
         ('created_at', RangeDateFilter)
     ]
     search_fields = [
@@ -128,7 +160,7 @@ class VerseAdmin(ModelAdmin):
 
     fieldsets = (
         (_('Reference'), {
-            'fields': ('surah', 'number'),
+            'fields': ('surah', 'number', 'themes'),
             'classes': ('tab',),
         }),
         (_('Arabic Text'), {
@@ -160,6 +192,22 @@ class VerseAdmin(ModelAdmin):
             obj.number
         )
 
+    @display(description=_('Themes'))
+    def display_themes(self, obj):
+        """Display themes as badges."""
+        themes = obj.themes.all()
+        if not themes:
+            return format_html('<span style="color: #999;">-</span>')
+
+        badges = []
+        for theme in themes:
+            badges.append(format_html(
+                '<span style="background-color: #2D5A27; color: white; padding: 2px 6px; '
+                'border-radius: 3px; font-size: 0.75em; margin-right: 2px;">{}</span>',
+                theme.theme_name
+            ))
+        return format_html(''.join(badges))
+
     @display(description=_('Arabic Text'))
     def display_arabic_preview(self, obj):
         """Display truncated Arabic text."""
@@ -181,7 +229,7 @@ class VerseAdmin(ModelAdmin):
         return format_html('<div style="font-style: italic;">{}</div>', translation)
 
     def get_queryset(self, request):
-        return super().get_queryset(request).select_related('surah')
+        return super().get_queryset(request).select_related('surah').prefetch_related('themes')
 
 
 @admin.register(Bookmark)

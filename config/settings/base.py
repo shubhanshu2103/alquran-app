@@ -415,6 +415,11 @@ UNFOLD = {
                         "icon": "format_quote",
                         "link": "/admin/alquran/verse/",
                     },
+                    {
+                        "title": "Themes",
+                        "icon": "label",
+                        "link": "/admin/alquran/theme/",
+                    },
                 ]
             },
         ]
