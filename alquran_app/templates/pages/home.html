@@ -20,7 +20,7 @@
         <div class="relative">
           <input
             x-model="searchQuery"
-            @input="searchSurahs"
+            @input="performSearch"
             type="text"
             placeholder="Masukkan kata kunci untuk mencari surat atau ayat..."
             class="w-full px-6 py-4 pr-12 text-lg rounded-xl border-0 shadow-lg focus:ring-4 focus:ring-islamic-gold focus:outline-none"
@@ -34,7 +34,7 @@
 
         <!-- Quick Tips -->
         <div class="mt-4 text-white/80 text-sm">
-          <p>Contoh pencarian: "rahman", "sholat", "sabar", "rezeki"</p>
+          <p>Contoh pencarian: "rahman", "sholat", "sabar", "rezeki", "fatihah", "baqarah"</p>
         </div>
       </div>
     </div>
@@ -56,58 +56,69 @@
       </div>
 
       <!-- Results Counter -->
-      <div x-show="!isLoading && filteredSurahs.length > 0" class="text-center">
+      <div x-show="!isLoading && searchResults.length > 0" class="text-center">
         <p class="text-gray-600">
-          Ditemukan <span class="font-semibold text-islamic-green" x-text="filteredSurahs.length"></span> surat yang cocok
+          Ditemukan <span class="font-semibold text-islamic-green" x-text="searchResults.length"></span>
+          hasil yang cocok
         </p>
-      </div>
-
-      <!-- No Results -->
-      <div x-show="!isLoading && searchQuery.length > 0 && filteredSurahs.length === 0" class="text-center py-8">
+      </div>      <!-- No Results -->
+      <div x-show="!isLoading && searchQuery.length > 0 && searchResults.length === 0" class="text-center py-8">
         <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
           <h3 class="text-lg font-medium text-yellow-800 mb-2">Tidak ada hasil ditemukan</h3>
           <p class="text-yellow-700">Coba gunakan kata kunci yang berbeda atau periksa ejaan Anda.</p>
         </div>
       </div>
 
-      <!-- Surah Results Grid -->
-      <div x-show="!isLoading && filteredSurahs.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <template x-for="surah in filteredSurahs" :key="surah.id">
+      <!-- Verse Results Grid -->
+      <div x-show="!isLoading && searchResults.length > 0" class="space-y-6">
+        <template x-for="verse in searchResults" :key="verse.id">
           <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden">
             <div class="p-6">
-              <!-- Surah Header -->
+              <!-- Verse Header -->
               <div class="flex items-start justify-between mb-4">
-                <div>
-                  <h3 class="text-xl font-bold text-islamic-blue mb-1" x-text="surah.name_indonesian"></h3>
-                  <p class="text-2xl font-arabic text-islamic-green mb-2" x-text="surah.name_arabic"></p>
+                <div class="flex-1">
+                  <div class="flex items-center space-x-2 mb-2">
+                    <h3 class="text-lg font-bold text-islamic-blue" x-text="verse.surah_name"></h3>
+                    <span class="text-sm text-gray-500" x-text="`(${verse.surah_name_latin})`"></span>
+                  </div>
                   <div class="flex items-center text-sm text-gray-600 space-x-4">
-                    <span x-text="`Surat ke-${surah.number}`"></span>
-                    <span x-text="`${surah.total_verses} ayat`"></span>
+                    <span x-text="`Surat ${verse.surah_number}`"></span>
+                    <span x-text="`Ayat ${verse.number}`"></span>
+                    <span x-text="verse.surah_revelation_type === 'makki' ? 'Makkiyah' : 'Madaniyah'"></span>
                   </div>
                 </div>
-                <div class="bg-islamic-green/10 rounded-full p-2">
-                  <span class="text-islamic-green font-bold text-lg" x-text="surah.number"></span>
+                <div class="bg-islamic-green/10 rounded-full px-3 py-1">
+                  <span class="text-islamic-green font-bold text-sm" x-text="`${verse.surah_number}:${verse.number}`"></span>
                 </div>
               </div>
 
-              <!-- Surah Info -->
-              <div class="space-y-2 mb-4">
-                <div class="flex justify-between text-sm">
-                  <span class="text-gray-600">Tempat turun:</span>
-                  <span class="font-medium" x-text="surah.place_of_revelation"></span>
-                </div>
-                <div class="flex justify-between text-sm">
-                  <span class="text-gray-600">Nama Latin:</span>
-                  <span class="font-medium" x-text="surah.name_latin"></span>
+              <!-- Arabic Text -->
+              <div class="mb-4 p-4 bg-gray-50 rounded-lg">
+                <p class="text-right text-xl leading-relaxed font-arabic text-islamic-blue" x-text="verse.text_arabic"></p>
+              </div>
+
+              <!-- Indonesian Translation -->
+              <div class="mb-4">
+                <h4 class="font-semibold text-islamic-green mb-2">Arti:</h4>
+                <p class="text-gray-700 leading-relaxed" x-text="verse.verse_meaning"></p>
+              </div>
+
+              <!-- Themes -->
+              <div x-show="verse.verse_themes && verse.verse_themes.length > 0" class="mb-4">
+                <h4 class="font-semibold text-islamic-green mb-2">Tema:</h4>
+                <div class="flex flex-wrap gap-2">
+                  <template x-for="theme in verse.verse_themes" :key="theme">
+                    <span class="bg-islamic-green/10 text-islamic-green px-3 py-1 rounded-full text-sm font-medium" x-text="theme"></span>
+                  </template>
                 </div>
               </div>
 
               <!-- Action Button -->
               <button
-                @click="selectSurah(surah)"
+                @click="selectVerse(verse)"
                 class="w-full bg-islamic-green hover:bg-islamic-blue text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2"
               >
-                <span>Lihat Ringkasan</span>
+                <span>Lihat Detail Lengkap</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                 </svg>
@@ -126,7 +137,7 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <template x-for="surah in popularSurahs" :key="surah.id">
+        <template x-for="surah in popularSurahs" :key="surah.number">
           <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden">
             <div class="p-6 text-center">
               <div class="w-16 h-16 bg-gradient-to-br from-islamic-green to-islamic-blue rounded-full flex items-center justify-center mx-auto mb-4">
@@ -134,7 +145,7 @@
               </div>
               <h3 class="text-lg font-bold text-islamic-blue mb-2" x-text="surah.name_indonesian"></h3>
               <p class="text-xl font-arabic text-islamic-green mb-3" x-text="surah.name_arabic"></p>
-              <p class="text-sm text-gray-600 mb-4" x-text="`${surah.total_verses} ayat`"></p>
+              <p class="text-sm text-gray-600 mb-4" x-text="`${surah.verse_count} ayat`"></p>
               <button
                 @click="selectSurah(surah)"
                 class="w-full bg-islamic-green hover:bg-islamic-blue text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200"
@@ -205,6 +216,123 @@
       </div>
     </div>
   </div>
+
+  <!-- Verse Detail Modal -->
+  <div x-show="selectedVerse" x-transition class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+      <div class="p-6 border-b border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-bold text-islamic-blue" x-text="selectedVerse?.surah_name"></h2>
+            <p class="text-lg text-gray-600" x-text="`Ayat ${selectedVerse?.number} - ${selectedVerse?.surah_name_latin}`"></p>
+          </div>
+          <button @click="selectedVerse = null" class="text-gray-400 hover:text-gray-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6 overflow-y-auto max-h-[70vh]">
+        <div class="space-y-6">
+          <!-- Verse Info -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+            <div>
+              <span class="text-gray-600">Nomor Surat:</span>
+              <span class="font-medium ml-2" x-text="selectedVerse?.surah_number"></span>
+            </div>
+            <div>
+              <span class="text-gray-600">Nomor Ayat:</span>
+              <span class="font-medium ml-2" x-text="selectedVerse?.number"></span>
+            </div>
+            <div>
+              <span class="text-gray-600">Tempat Turun:</span>
+              <span class="font-medium ml-2" x-text="selectedVerse?.surah_revelation_type === 'makki' ? 'Makkiyah' : 'Madaniyah'"></span>
+            </div>
+            <div>
+              <span class="text-gray-600">Jumlah Ayat Surat:</span>
+              <span class="font-medium ml-2" x-text="selectedVerse?.surah_verse_count"></span>
+            </div>
+          </div>
+
+          <!-- Arabic Text -->
+          <div class="border-t pt-4">
+            <h3 class="font-bold text-islamic-blue mb-3">Teks Arab</h3>
+            <div class="bg-gray-50 rounded-lg p-4">
+              <p class="text-right text-2xl leading-relaxed font-arabic text-islamic-blue" x-text="selectedVerse?.text_arabic"></p>
+            </div>
+          </div>
+
+          <!-- Indonesian Translation -->
+          <div class="border-t pt-4">
+            <h3 class="font-bold text-islamic-blue mb-3">Arti</h3>
+            <div class="bg-gray-50 rounded-lg p-4">
+              <p class="text-gray-700 leading-relaxed" x-text="selectedVerse?.verse_meaning"></p>
+            </div>
+          </div>
+
+          <!-- Tafsir -->
+          <div x-show="selectedVerse?.tafsir" class="border-t pt-4">
+            <h3 class="font-bold text-islamic-blue mb-3">Tafsir</h3>
+            <div class="bg-gray-50 rounded-lg p-4">
+              <p class="text-gray-700 leading-relaxed" x-text="selectedVerse?.tafsir"></p>
+            </div>
+          </div>
+
+          <!-- Tauhid Akidah -->
+          <div x-show="selectedVerse?.tauhid_akidah" class="border-t pt-4">
+            <h3 class="font-bold text-islamic-blue mb-3">Tauhid & Akidah</h3>
+            <div class="bg-gray-50 rounded-lg p-4">
+              <p class="text-gray-700 leading-relaxed" x-text="selectedVerse?.tauhid_akidah"></p>
+            </div>
+          </div>
+
+          <!-- Fiqh Muamalah -->
+          <div x-show="selectedVerse?.fiqh_muamalah" class="border-t pt-4">
+            <h3 class="font-bold text-islamic-blue mb-3">Fiqh & Muamalah</h3>
+            <div class="bg-gray-50 rounded-lg p-4">
+              <p class="text-gray-700 leading-relaxed" x-text="selectedVerse?.fiqh_muamalah"></p>
+            </div>
+          </div>
+
+          <!-- Tarikh -->
+          <div x-show="selectedVerse?.tarikh" class="border-t pt-4">
+            <h3 class="font-bold text-islamic-blue mb-3">Konteks Sejarah</h3>
+            <div class="bg-gray-50 rounded-lg p-4">
+              <p class="text-gray-700 leading-relaxed" x-text="selectedVerse?.tarikh"></p>
+            </div>
+          </div>
+
+          <!-- Quraish Shihab -->
+          <div x-show="selectedVerse?.quraish_shihab" class="border-t pt-4">
+            <h3 class="font-bold text-islamic-blue mb-3">Tafsir M. Quraish Shihab</h3>
+            <div class="bg-gray-50 rounded-lg p-4">
+              <p class="text-gray-700 leading-relaxed" x-text="selectedVerse?.quraish_shihab"></p>
+            </div>
+          </div>
+
+          <!-- Kemenag Ibn Katsir NU Online -->
+          <div x-show="selectedVerse?.kemenag_ibn_katsir_nu_online" class="border-t pt-4">
+            <h3 class="font-bold text-islamic-blue mb-3">Kemenag Ibn Katsir NU Online</h3>
+            <div class="bg-gray-50 rounded-lg p-4">
+              <p class="text-gray-700 leading-relaxed" x-text="selectedVerse?.kemenag_ibn_katsir_nu_online"></p>
+            </div>
+          </div>
+
+          <!-- Themes -->
+          <div x-show="selectedVerse?.verse_themes && selectedVerse?.verse_themes.length > 0" class="border-t pt-4">
+            <h3 class="font-bold text-islamic-blue mb-3">Tema</h3>
+            <div class="flex flex-wrap gap-2">
+              <template x-for="theme in selectedVerse?.verse_themes" :key="theme">
+                <span class="bg-islamic-green/10 text-islamic-green px-3 py-1 rounded-full text-sm font-medium" x-text="theme"></span>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -213,144 +341,117 @@ function quranSearch() {
     searchQuery: '',
     isLoading: false,
     selectedSurah: null,
-    filteredSurahs: [],
-
-    // Mock data - dalam implementasi nyata ini akan dari API
-    allSurahs: [
-      {
-        id: 1,
-        number: 1,
-        name_indonesian: "Al-Fatihah",
-        name_arabic: "الفاتحة",
-        name_latin: "Al-Faatihah",
-        total_verses: 7,
-        place_of_revelation: "Mekah",
-        summary: "Surat pembuka Al-Quran yang berisi pujian kepada Allah, permohonan petunjuk, dan doa agar diberikan jalan yang lurus. Surat ini merupakan induk dari Al-Quran dan dibaca dalam setiap rakaat shalat.",
-        themes: ["Tauhid", "Doa", "Petunjuk", "Ibadah"],
-        keywords: ["rahman", "rahim", "petunjuk", "jalan", "lurus", "fatihah", "pembuka"]
-      },
-      {
-        id: 2,
-        number: 2,
-        name_indonesian: "Al-Baqarah",
-        name_arabic: "البقرة",
-        name_latin: "Al-Baqarah",
-        total_verses: 286,
-        place_of_revelation: "Madinah",
-        summary: "Surat terpanjang dalam Al-Quran yang berisi berbagai hukum syariat, kisah Bani Israil, dan pedoman hidup bagi umat Muslim. Nama surat ini diambil dari kisah sapi betina pada masa Nabi Musa.",
-        themes: ["Hukum Islam", "Sejarah", "Akidah", "Muamalah"],
-        keywords: ["sapi", "baqarah", "hukum", "syariat", "bani israil", "musa", "panjang"]
-      },
-      {
-        id: 3,
-        number: 3,
-        name_indonesian: "Ali Imran",
-        name_arabic: "آل عمران",
-        name_latin: "Aali Imraan",
-        total_verses: 200,
-        place_of_revelation: "Madinah",
-        summary: "Surat yang menceritakan tentang keluarga Imran, kelahiran Maryam dan Isa, serta dialog dengan Ahli Kitab. Berisi peringatan tentang ujian hidup dan pentingnya persatuan umat.",
-        themes: ["Kisah Nabi", "Ahli Kitab", "Persatuan", "Ujian"],
-        keywords: ["imran", "maryam", "isa", "ahli kitab", "persatuan", "ujian"]
-      },
-      {
-        id: 36,
-        number: 36,
-        name_indonesian: "Yasin",
-        name_arabic: "يس",
-        name_latin: "Yaasiin",
-        total_verses: 83,
-        place_of_revelation: "Mekah",
-        summary: "Surat yang dijuluki 'jantung Al-Quran' dan sering dibaca untuk orang yang sedang sakaratul maut. Berisi tentang kenabian Muhammad, hari akhir, dan kekuasaan Allah dalam penciptaan.",
-        themes: ["Kenabian", "Akhirat", "Penciptaan", "Kematian"],
-        keywords: ["yasin", "jantung", "quran", "nabi", "muhammad", "maut", "akhirat"]
-      },
-      {
-        id: 18,
-        number: 18,
-        name_indonesian: "Al-Kahf",
-        name_arabic: "الكهف",
-        name_latin: "Al-Kahf",
-        total_verses: 110,
-        place_of_revelation: "Mekah",
-        summary: "Surat yang berisi empat kisah penting: Ashabul Kahf, pemilik dua kebun, Nabi Musa dengan Khidir, dan Dzulqarnain. Surat ini disunahkan dibaca pada hari Jumat.",
-        themes: ["Kisah Teladan", "Ujian Iman", "Ilmu", "Kekuasaan"],
-        keywords: ["kahf", "gua", "ashabul kahf", "jumat", "khidir", "musa", "dzulqarnain"]
-      },
-      {
-        id: 55,
-        number: 55,
-        name_indonesian: "Ar-Rahman",
-        name_arabic: "الرحمن",
-        name_latin: "Ar-Rahmaan",
-        total_verses: 78,
-        place_of_revelation: "Madinah",
-        summary: "Surat yang menekankan sifat Rahman (Maha Pengasih) Allah dan nikmat-nikmat-Nya. Berisi pertanyaan berulang 'Maka nikmat Tuhan manakah yang kamu dustakan?'",
-        themes: ["Kasih Sayang Allah", "Nikmat", "Syukur", "Surga Neraka"],
-        keywords: ["rahman", "nikmat", "syukur", "pengasih", "dustakan"]
-      },
-      {
-        id: 67,
-        number: 67,
-        name_indonesian: "Al-Mulk",
-        name_arabic: "الملك",
-        name_latin: "Al-Mulk",
-        total_verses: 30,
-        place_of_revelation: "Mekah",
-        summary: "Surat yang berisi tentang kerajaan Allah, penciptaan langit dan bumi, serta ancaman bagi orang kafir. Surat ini dapat melindungi pembacanya dari azab kubur.",
-        themes: ["Kerajaan Allah", "Penciptaan", "Azab Kubur", "Kekuasaan"],
-        keywords: ["mulk", "kerajaan", "langit", "bumi", "kubur", "azab", "perlindungan"]
-      },
-      {
-        id: 112,
-        number: 112,
-        name_indonesian: "Al-Ikhlas",
-        name_arabic: "الإخلاص",
-        name_latin: "Al-Ikhlaas",
-        total_verses: 4,
-        place_of_revelation: "Mekah",
-        summary: "Surat pendek yang berisi inti ajaran tauhid. Menegaskan keesaan Allah dan menafikan segala bentuk syirik. Pahalanya setara dengan sepertiga Al-Quran.",
-        themes: ["Tauhid", "Keesaan Allah", "Anti Syirik"],
-        keywords: ["ikhlas", "tauhid", "esa", "allah", "samad", "syirik", "sepertiga"]
-      }
-    ],
-
+    selectedVerse: null,
+    searchResults: [],
     popularSurahs: [],
 
     init() {
-      this.popularSurahs = [
-        this.allSurahs.find(s => s.number === 1),  // Al-Fatihah
-        this.allSurahs.find(s => s.number === 36), // Yasin
-        this.allSurahs.find(s => s.number === 18), // Al-Kahf
-        this.allSurahs.find(s => s.number === 112) // Al-Ikhlas
-      ].filter(Boolean);
+      // Load popular surahs from API
+      this.loadPopularSurahs();
     },
 
-    searchSurahs() {
+    async loadPopularSurahs() {
+      try {
+        const response = await fetch('/api/alquran/search/surahs/');
+        const data = await response.json();
+        // Take first 4 surahs as popular
+        this.popularSurahs = data.results.slice(0, 4);
+      } catch (error) {
+        console.error('Error loading popular surahs:', error);
+        // Fallback to mock data
+        this.popularSurahs = [
+          {
+            number: 1,
+            name_indonesian: "Al-Fatihah",
+            name_arabic: "الفاتحة",
+            name_english: "Al-Faatihah",
+            verse_count: 7,
+            revelation_type: "makki"
+          },
+          {
+            number: 36,
+            name_indonesian: "Yasin",
+            name_arabic: "يس",
+            name_english: "Yaasiin",
+            verse_count: 83,
+            revelation_type: "makki"
+          },
+          {
+            number: 18,
+            name_indonesian: "Al-Kahf",
+            name_arabic: "الكهف",
+            name_english: "Al-Kahf",
+            verse_count: 110,
+            revelation_type: "makki"
+          },
+          {
+            number: 112,
+            name_indonesian: "Al-Ikhlas",
+            name_arabic: "الإخلاص",
+            name_english: "Al-Ikhlaas",
+            verse_count: 4,
+            revelation_type: "makki"
+          }
+        ];
+      }
+    },
+
+    async performSearch() {
       if (this.searchQuery.length === 0) {
-        this.filteredSurahs = [];
+        this.searchResults = [];
         return;
+      }
+
+      if (this.searchQuery.length < 3) {
+        return; // Wait for at least 3 characters
       }
 
       this.isLoading = true;
 
-      // Simulate API delay
-      setTimeout(() => {
-        const query = this.searchQuery.toLowerCase();
-        this.filteredSurahs = this.allSurahs.filter(surah => {
-          return surah.name_indonesian.toLowerCase().includes(query) ||
-                 surah.name_latin.toLowerCase().includes(query) ||
-                 surah.name_arabic.includes(query) ||
-                 surah.themes.some(theme => theme.toLowerCase().includes(query)) ||
-                 surah.keywords.some(keyword => keyword.toLowerCase().includes(query)) ||
-                 surah.summary.toLowerCase().includes(query);
-        });
+      try {
+        // Always use verses endpoint for unified search
+        const url = `/api/alquran/search/verses/?q=${encodeURIComponent(this.searchQuery)}`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (response.ok) {
+          this.searchResults = data.results;
+        } else {
+          console.error('Search error:', data.error);
+          this.searchResults = [];
+        }
+      } catch (error) {
+        console.error('Network error:', error);
+        this.searchResults = [];
+      } finally {
         this.isLoading = false;
-      }, 500);
+      }
     },
 
     selectSurah(surah) {
-      this.selectedSurah = surah;
+      this.selectedSurah = {
+        number: surah.number,
+        name_indonesian: surah.name_indonesian,
+        name_arabic: surah.name_arabic,
+        name_latin: surah.name_english,
+        total_verses: surah.verse_count,
+        place_of_revelation: surah.revelation_type === 'makki' ? 'Makkiyah' : 'Madaniyah',
+        summary: "Informasi detail surat akan segera tersedia.",
+        themes: []
+      };
+    },
+
+    selectVerse(verse) {
+      this.selectedVerse = verse;
+    },
+
+    // Debounced search function
+    debounceTimer: null,
+    debouncedSearch() {
+      clearTimeout(this.debounceTimer);
+      this.debounceTimer = setTimeout(() => {
+        this.performSearch();
+      }, 300);
     }
   }
 }
