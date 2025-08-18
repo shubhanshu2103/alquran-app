@@ -149,11 +149,11 @@ class VerseAdmin(ModelAdmin):
 
     @display(description=_('Reference'), ordering='surah__number')
     def display_reference(self, obj):
-        """Display verse reference with link to Surah."""
-        surah_url = reverse('admin:alquran_surah_change', args=[obj.surah.pk])
+        """Display verse reference with link to Verse."""
+        verse_url = reverse('admin:alquran_verse_change', args=[obj.pk])
         return format_html(
-            '<a href="{}" style="color: #2D5A27; font-weight: bold;">{}</a>:{}',
-            surah_url,
+            '<a href="{}" style="color: #2D5A27; font-weight: bold;">{}:{}</a>',
+            verse_url,
             obj.surah.number,
             obj.number
         )
