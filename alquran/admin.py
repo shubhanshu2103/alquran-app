@@ -14,7 +14,7 @@ class VerseInline(TabularInline):
     """Inline admin for verses within a Surah."""
     model = Verse
     extra = 0
-    fields = ['number', 'text_arabic', 'translation_indonesian', 'text_transliteration', 'tafsir', 'tauhid_akidah', 'fiqh_muamalah', 'tarikh']
+    fields = ['number', 'text_arabic', 'translation_indonesian', 'text_transliteration', 'tafsir', 'tauhid_akidah', 'fiqh_muamalah', 'tarikh', 'quraish_shihab', 'kemenag_ibn_katsir_nu_online']
     readonly_fields = ['created_at', 'updated_at']
 
     def get_queryset(self, request):
@@ -119,7 +119,9 @@ class VerseAdmin(ModelAdmin):
         'tafsir',
         'tauhid_akidah',
         'fiqh_muamalah',
-        'tarikh'
+        'tarikh',
+        'quraish_shihab',
+        'kemenag_ibn_katsir_nu_online'
     ]
     ordering = ['surah__number', 'number']
     readonly_fields = ['created_at', 'updated_at']
@@ -138,7 +140,7 @@ class VerseAdmin(ModelAdmin):
             'classes': ('tab',),
         }),
         (_('Commentary & Media'), {
-            'fields': ('tafsir', 'tauhid_akidah', 'fiqh_muamalah', 'tarikh'),
+            'fields': ('tafsir', 'tauhid_akidah', 'fiqh_muamalah', 'tarikh', 'quraish_shihab', 'kemenag_ibn_katsir_nu_online'),
             'classes': ('tab',),
         }),
     )

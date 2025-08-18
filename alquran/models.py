@@ -122,6 +122,18 @@ class Verse(models.Model):
         help_text=_("Historical context and background")
     )
 
+    quraish_shihab = models.TextField(
+        _("Quraish Shihab"),
+        blank=True,
+        help_text=_("Commentary by M. Quraish Shihab")
+    )
+
+    kemenag_ibn_katsir_nu_online = models.TextField(
+        _("Kemenag Ibn Katsir NU Online"),
+        blank=True,
+        help_text=_("Commentary from Kemenag Ibn Katsir NU Online")
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
