@@ -34,7 +34,7 @@ def search_verses(request):
     # Build search query using Q objects for multiple fields
     search_query = Q()
 
-    # Search in all specified fields
+    # Search in verse content fields
     search_fields = [
         'translation_indonesian',
         'tafsir',
@@ -48,6 +48,11 @@ def search_verses(request):
     for field in search_fields:
         search_query |= Q(**{f'{field}__icontains': query})
 
+    # Also search in surah names to allow finding verses by surah name
+    search_query |= Q(surah__name_indonesian__icontains=query)
+    search_query |= Q(surah__name_english__icontains=query)
+    search_query |= Q(surah__name_arabic__icontains=query)
+
     # Execute search
     verses = Verse.objects.filter(search_query).select_related('surah').prefetch_related('themes').distinct()
 
@@ -56,7 +61,6 @@ def search_verses(request):
     verses = verses[:limit]
 
     serializer = VerseSearchSerializer(verses, many=True)
-
     return Response({
         'query': query,
         'results': serializer.data,

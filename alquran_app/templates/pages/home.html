@@ -32,28 +32,9 @@
           </div>
         </div>
 
-        <!-- Search Type Toggle -->
-        <div class="mt-4 flex justify-center space-x-4">
-          <button 
-            @click="searchType = 'surahs'"
-            :class="searchType === 'surahs' ? 'bg-white text-islamic-blue' : 'bg-transparent text-white border border-white'"
-            class="px-4 py-2 rounded-lg font-medium transition-colors duration-200"
-          >
-            Cari Surat
-          </button>
-          <button 
-            @click="searchType = 'verses'"
-            :class="searchType === 'verses' ? 'bg-white text-islamic-blue' : 'bg-transparent text-white border border-white'"
-            class="px-4 py-2 rounded-lg font-medium transition-colors duration-200"
-          >
-            Cari Ayat
-          </button>
-        </div>
-
         <!-- Quick Tips -->
         <div class="mt-4 text-white/80 text-sm">
-          <p x-show="searchType === 'surahs'">Contoh pencarian surat: "fatihah", "baqarah", "yasin"</p>
-          <p x-show="searchType === 'verses'">Contoh pencarian ayat: "rahman", "sholat", "sabar", "rezeki"</p>
+          <p>Contoh pencarian: "rahman", "sholat", "sabar", "rezeki", "fatihah", "baqarah"</p>
         </div>
       </div>
     </div>
@@ -77,12 +58,10 @@
       <!-- Results Counter -->
       <div x-show="!isLoading && searchResults.length > 0" class="text-center">
         <p class="text-gray-600">
-          Ditemukan <span class="font-semibold text-islamic-green" x-text="searchResults.length"></span> 
-          <span x-text="searchType === 'surahs' ? 'surat' : 'ayat'"></span> yang cocok
+          Ditemukan <span class="font-semibold text-islamic-green" x-text="searchResults.length"></span>
+          hasil yang cocok
         </p>
-      </div>
-
-      <!-- No Results -->
+      </div>      <!-- No Results -->
       <div x-show="!isLoading && searchQuery.length > 0 && searchResults.length === 0" class="text-center py-8">
         <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
           <h3 class="text-lg font-medium text-yellow-800 mb-2">Tidak ada hasil ditemukan</h3>
@@ -90,55 +69,8 @@
         </div>
       </div>
 
-      <!-- Surah Results Grid -->
-      <div x-show="!isLoading && searchResults.length > 0 && searchType === 'surahs'" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <template x-for="surah in searchResults" :key="surah.number">
-          <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden">
-            <div class="p-6">
-              <!-- Surah Header -->
-              <div class="flex items-start justify-between mb-4">
-                <div>
-                  <h3 class="text-xl font-bold text-islamic-blue mb-1" x-text="surah.name_indonesian"></h3>
-                  <p class="text-2xl font-arabic text-islamic-green mb-2" x-text="surah.name_arabic"></p>
-                  <div class="flex items-center text-sm text-gray-600 space-x-4">
-                    <span x-text="`Surat ke-${surah.number}`"></span>
-                    <span x-text="`${surah.verse_count} ayat`"></span>
-                  </div>
-                </div>
-                <div class="bg-islamic-green/10 rounded-full p-2">
-                  <span class="text-islamic-green font-bold text-lg" x-text="surah.number"></span>
-                </div>
-              </div>
-
-              <!-- Surah Info -->
-              <div class="space-y-2 mb-4">
-                <div class="flex justify-between text-sm">
-                  <span class="text-gray-600">Tempat turun:</span>
-                  <span class="font-medium" x-text="surah.revelation_type === 'makki' ? 'Makkiyah' : 'Madaniyah'"></span>
-                </div>
-                <div class="flex justify-between text-sm">
-                  <span class="text-gray-600">Nama Latin:</span>
-                  <span class="font-medium" x-text="surah.name_english"></span>
-                </div>
-              </div>
-
-              <!-- Action Button -->
-              <button
-                @click="selectSurah(surah)"
-                class="w-full bg-islamic-green hover:bg-islamic-blue text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2"
-              >
-                <span>Lihat Ringkasan</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                </svg>
-              </button>
-            </div>
-          </div>
-        </template>
-      </div>
-
       <!-- Verse Results Grid -->
-      <div x-show="!isLoading && searchResults.length > 0 && searchType === 'verses'" class="space-y-6">
+      <div x-show="!isLoading && searchResults.length > 0" class="space-y-6">
         <template x-for="verse in searchResults" :key="verse.id">
           <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden">
             <div class="p-6">
@@ -407,7 +339,6 @@
 function quranSearch() {
   return {
     searchQuery: '',
-    searchType: 'surahs', // 'surahs' or 'verses'
     isLoading: false,
     selectedSurah: null,
     selectedVerse: null,
@@ -478,11 +409,8 @@ function quranSearch() {
       this.isLoading = true;
 
       try {
-        const endpoint = this.searchType === 'surahs' 
-          ? '/api/alquran/search/surahs/' 
-          : '/api/alquran/search/verses/';
-        
-        const url = `${endpoint}?q=${encodeURIComponent(this.searchQuery)}`;
+        // Always use verses endpoint for unified search
+        const url = `/api/alquran/search/verses/?q=${encodeURIComponent(this.searchQuery)}`;
         const response = await fetch(url);
         const data = await response.json();
 
