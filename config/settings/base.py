@@ -341,6 +341,9 @@ SPECTACULAR_SETTINGS = {
 # ------------------------------------------------------------------------------
 # https://github.com/unfoldadmin/django-unfold
 UNFOLD = {
+    # Dashboard callback
+    "DASHBOARD_CALLBACK": "alquran.views.dashboard_callback",
+
     # Site settings
     "SITE_TITLE": "Al-Quran App",
     "SITE_HEADER": "Al-Quran App Admin",
