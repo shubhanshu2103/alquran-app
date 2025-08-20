@@ -1,4 +1,20 @@
-import pandas as pd
+try:
+    import pandas as pd
+except ImportError as e:
+    if "numpy.dtype size changed" in str(e) or "binary incompatibility" in str(e):
+        print("Error: Pandas/NumPy compatibility issue detected.")
+        print("This is usually caused by incompatible versions of pandas and numpy.")
+        print("\nTo fix this issue, please run the following commands:")
+        print("1. pip uninstall pandas numpy -y")
+        print("2. pip install numpy==1.25.2 pandas==2.1.4")
+        print("\nOr reinstall all dependencies:")
+        print("pip install -r requirements/production.txt --force-reinstall")
+        raise SystemExit(1)
+    else:
+        print(f"Error importing pandas: {e}")
+        print("Please install pandas: pip install pandas")
+        raise SystemExit(1)
+
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from alquran.models import Surah, Verse, Theme
