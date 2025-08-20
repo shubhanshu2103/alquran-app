@@ -10,7 +10,9 @@
     <meta name="author" content="zulfafalah">
     <meta name="csrf-token" content="{{ csrf_token }}">
 
-    <link rel="icon" href="{% static 'images/favicons/favicon.ico' %}">
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/unfold/logo-light.svg' %}">
+    <link rel="alternate icon" href="{% static 'images/favicons/favicon.ico' %}">
 
     {% block css %}
     <!-- Tailwind CSS -->

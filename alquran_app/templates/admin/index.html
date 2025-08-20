@@ -1,10 +1,12 @@
 {% extends "unfold/layouts/base.html" %}
+{% load static %}
 {% load i18n unfold %}
 
 {% block title %}{% trans "Al-Quran App Dashboard" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
 
 {% block extrahead %}
     {{ block.super }}
+    <link rel="alternate icon" href="{% static 'images/favicons/favicon.ico' %}">
     <style>
         .islamic-dashboard-card {
             background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
