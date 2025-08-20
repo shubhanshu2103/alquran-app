@@ -145,6 +145,7 @@ class VerseAdmin(ModelAdmin):
         ('created_at', RangeDateFilter)
     ]
     search_fields = [
+        'number',
         'text_arabic',
         'translation_indonesian',
         'text_transliteration',
