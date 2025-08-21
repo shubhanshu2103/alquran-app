@@ -386,23 +386,18 @@ UNFOLD = {
                     },
                 ]
             },
-            # {
-            #     "title": "User Management",
-            #     "separator": True,
-            #     "collapsible": True,
-            #     "items": [
-            #         {
-            #             "title": "Users",
-            #             "icon": "person",
-            #             "link": "/admin/users/user/",
-            #         },
-            #         {
-            #             "title": "Groups",
-            #             "icon": "group",
-            #             "link": "/admin/auth/group/",
-            #         },
-            #     ]
-            # },
+            {
+                "title": "User Management",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Users",
+                        "icon": "person",
+                        "link": "/admin/users/user/",
+                    }
+                ]
+            },
             {
                 "title": "Al-Quran Content",
                 "separator": True,
