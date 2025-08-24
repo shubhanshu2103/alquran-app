@@ -3,6 +3,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.html import format_html
 from django.urls import reverse
 from django.utils.safestring import mark_safe
+from django.db import models
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.contrib.filters.admin import RangeDateFilter
 from unfold.decorators import display
@@ -22,6 +23,7 @@ class ThemeAdmin(ModelAdmin):
     search_fields = ['theme_name']
     ordering = ['theme_name']
     readonly_fields = ['created_at', 'updated_at']
+    list_per_page = 50  # Limit items per page
 
     fieldsets = (
         (_('Basic Information'), {
@@ -34,21 +36,44 @@ class ThemeAdmin(ModelAdmin):
         }),
     )
 
-    @display(description=_("Verses Count"))
+    def get_queryset(self, request):
+        """Optimize queryset with annotation."""
+        return super().get_queryset(request).annotate(
+            verses_count_annotated=models.Count('verses')
+        )
+
+    @display(description=_("Verses Count"), ordering='verses_count_annotated')
     def verses_count(self, obj):
         """Display the count of verses for this theme."""
-        return obj.verses.count()
+        return getattr(obj, 'verses_count_annotated', 0)
 
 
 class VerseInline(TabularInline):
     """Inline admin for verses within a Surah."""
     model = Verse
     extra = 0
-    fields = ['number', 'text_arabic', 'translation_indonesian', 'text_transliteration', 'tafsir', 'tauhid_akidah', 'fiqh_muamalah', 'tarikh', 'quraish_shihab', 'kemenag_ibn_katsir_nu_online']
-    readonly_fields = ['created_at', 'updated_at']
+    max_num = 10  # Limit inline items
+    fields = ['number', 'text_arabic_short', 'translation_indonesian_short']
+    readonly_fields = ['created_at', 'updated_at', 'text_arabic_short', 'translation_indonesian_short']
+
+    def text_arabic_short(self, obj):
+        """Show shortened Arabic text."""
+        if obj.text_arabic:
+            return obj.text_arabic[:50] + "..." if len(obj.text_arabic) > 50 else obj.text_arabic
+        return "-"
+    text_arabic_short.short_description = "Arabic (Preview)"
+
+    def translation_indonesian_short(self, obj):
+        """Show shortened translation."""
+        if obj.translation_indonesian:
+            return obj.translation_indonesian[:50] + "..." if len(obj.translation_indonesian) > 50 else obj.translation_indonesian
+        return "-"
+    translation_indonesian_short.short_description = "Translation (Preview)"
 
     def get_queryset(self, request):
-        return super().get_queryset(request).select_related('surah')
+        return super().get_queryset(request).select_related('surah').only(
+            'id', 'number', 'text_arabic', 'translation_indonesian', 'surah__name_arabic'
+        )
 
 
 @admin.register(Surah)
@@ -70,6 +95,7 @@ class SurahAdmin(ModelAdmin):
     search_fields = ['name_arabic', 'name_english', 'name_indonesian', 'description']
     ordering = ['number']
     readonly_fields = ['created_at', 'updated_at']
+    list_per_page = 25  # Limit items per page
 
     fieldsets = (
         (_('Basic Information'), {
@@ -87,6 +113,12 @@ class SurahAdmin(ModelAdmin):
     # Unfold specific settings
     list_filter_submit = True
     list_fullwidth = True
+
+    def get_queryset(self, request):
+        """Optimize queryset with annotations."""
+        return super().get_queryset(request).annotate(
+            actual_verse_count=models.Count('verses')
+        )
 
     @display(description=_('Name'), ordering='name_arabic')
     def display_name_with_flag(self, obj):
@@ -111,7 +143,7 @@ class SurahAdmin(ModelAdmin):
     @display(description=_('Verses Progress'))
     def verses_progress(self, obj):
         """Show verse completion progress."""
-        verse_count = obj.verses.count()
+        verse_count = getattr(obj, 'actual_verse_count', 0)
         total_verses = obj.verse_count
         percentage = (verse_count / total_verses * 100) if total_verses > 0 else 0
 
@@ -124,9 +156,6 @@ class SurahAdmin(ModelAdmin):
             total_verses
         )
 
-    def get_queryset(self, request):
-        return super().get_queryset(request).prefetch_related('verses')
-
 
 @admin.register(Verse)
 class VerseAdmin(ModelAdmin):
@@ -134,7 +163,7 @@ class VerseAdmin(ModelAdmin):
 
     list_display = [
         'display_reference',
-        'display_themes',
+        'display_themes_count',
         'display_arabic_preview',
         'display_translation_preview',
         'created_at'
@@ -149,15 +178,11 @@ class VerseAdmin(ModelAdmin):
         'text_arabic',
         'translation_indonesian',
         'text_transliteration',
-        'tafsir',
-        'tauhid_akidah',
-        'fiqh_muamalah',
-        'tarikh',
-        'quraish_shihab',
-        'kemenag_ibn_katsir_nu_online'
     ]
     ordering = ['surah__number', 'number']
     readonly_fields = ['created_at', 'updated_at']
+    list_per_page = 50  # Limit items per page
+    list_select_related = ['surah']
 
     fieldsets = (
         (_('Reference'), {
@@ -182,37 +207,38 @@ class VerseAdmin(ModelAdmin):
     list_filter_submit = True
     list_fullwidth = True
 
+    def get_queryset(self, request):
+        """Optimize queryset with select_related and prefetch_related."""
+        return super().get_queryset(request).select_related('surah').prefetch_related('themes').annotate(
+            themes_count=models.Count('themes')
+        )
+
     @display(description=_('Reference'), ordering='surah__number')
     def display_reference(self, obj):
         """Display verse reference with link to Verse."""
-        verse_url = reverse('admin:alquran_verse_change', args=[obj.pk])
         return format_html(
-            '<a href="{}" style="color: #2D5A27; font-weight: bold;">{}:{}</a>',
-            verse_url,
+            '<span style="color: #2D5A27; font-weight: bold;">{}:{}</span>',
             obj.surah.number,
             obj.number
         )
 
-    @display(description=_('Themes'))
-    def display_themes(self, obj):
-        """Display themes as badges."""
-        themes = obj.themes.all()
-        if not themes:
-            return format_html('<span style="color: #999;">-</span>')
-
-        badges = []
-        for theme in themes:
-            badges.append(format_html(
-                '<span style="background-color: #2D5A27; color: white; padding: 2px 6px; '
-                'border-radius: 3px; font-size: 0.75em; margin-right: 2px;">{}</span>',
-                theme.theme_name
-            ))
-        return format_html(''.join(badges))
+    @display(description=_('Themes'), ordering='themes_count')
+    def display_themes_count(self, obj):
+        """Display theme count instead of all themes for performance."""
+        count = getattr(obj, 'themes_count', 0)
+        if count == 0:
+            return format_html('<span style="color: #999;">No themes</span>')
+        return format_html(
+            '<span style="background-color: #2D5A27; color: white; padding: 2px 6px; '
+            'border-radius: 3px; font-size: 0.75em;">{} theme{}</span>',
+            count,
+            's' if count > 1 else ''
+        )
 
     @display(description=_('Arabic Text'))
     def display_arabic_preview(self, obj):
         """Display truncated Arabic text."""
-        text = obj.text_arabic
+        text = obj.text_arabic or ''
         if len(text) > 50:
             text = text[:50] + '...'
         return format_html(
@@ -228,9 +254,6 @@ class VerseAdmin(ModelAdmin):
         if len(translation) > 80:
             translation = translation[:80] + '...'
         return format_html('<div style="font-style: italic;">{}</div>', translation)
-
-    def get_queryset(self, request):
-        return super().get_queryset(request).select_related('surah').prefetch_related('themes')
 
 
 @admin.register(Bookmark)

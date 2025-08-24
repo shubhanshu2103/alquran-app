@@ -20,6 +20,9 @@ class Theme(models.Model):
         verbose_name = _("Theme")
         verbose_name_plural = _("Themes")
         ordering = ['theme_name']
+        indexes = [
+            models.Index(fields=['theme_name']),
+        ]
 
     def __str__(self):
         return self.theme_name
@@ -80,6 +83,12 @@ class Surah(models.Model):
         verbose_name = _("Surah")
         verbose_name_plural = _("Surahs")
         ordering = ['number']
+        indexes = [
+            models.Index(fields=['number']),
+            models.Index(fields=['revelation_type']),
+            models.Index(fields=['name_arabic']),
+            models.Index(fields=['name_english']),
+        ]
 
     def __str__(self):
         return f"{self.number}. {self.name_arabic} ({self.name_english})"
@@ -172,6 +181,12 @@ class Verse(models.Model):
         verbose_name_plural = _("Verses")
         ordering = ['surah__number', 'number']
         unique_together = ['surah', 'number']
+        indexes = [
+            models.Index(fields=['surah', 'number']),
+            models.Index(fields=['created_at']),
+            # Note: Cannot index TextField in MySQL without key length
+            # For text search optimization, consider using full-text search
+        ]
 
     def __str__(self):
         return f"{self.surah.number}:{self.number}"
@@ -221,6 +236,13 @@ class Bookmark(models.Model):
         verbose_name_plural = _("Bookmarks")
         ordering = ['-created_at']
         unique_together = ['user', 'verse']
+        indexes = [
+            models.Index(fields=['user']),
+            models.Index(fields=['verse']),
+            models.Index(fields=['created_at']),
+            models.Index(fields=['is_favorite']),
+            models.Index(fields=['user', 'created_at']),
+        ]
 
     def __str__(self):
         return f"{self.user.username} - {self.verse}"
