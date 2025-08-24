@@ -224,16 +224,23 @@ class VerseAdmin(ModelAdmin):
 
     @display(description=_('Themes'), ordering='themes_count')
     def display_themes_count(self, obj):
-        """Display theme count instead of all themes for performance."""
-        count = getattr(obj, 'themes_count', 0)
-        if count == 0:
+        """Display theme names instead of count."""
+        themes = obj.themes.all()
+        if not themes:
             return format_html('<span style="color: #999;">No themes</span>')
-        return format_html(
-            '<span style="background-color: #2D5A27; color: white; padding: 2px 6px; '
-            'border-radius: 3px; font-size: 0.75em;">{} theme{}</span>',
-            count,
-            's' if count > 1 else ''
-        )
+
+        theme_badges = []
+        for theme in themes:
+            theme_badges.append(
+                format_html(
+                    '<span style="background-color: #2D5A27; color: white; padding: 2px 6px; '
+                    'border-radius: 3px; font-size: 0.75em; margin-right: 4px; '
+                    'display: inline-block; margin-bottom: 2px;">{}</span>',
+                    theme.theme_name
+                )
+            )
+
+        return mark_safe(''.join(theme_badges))
 
     @display(description=_('Arabic Text'))
     def display_arabic_preview(self, obj):
