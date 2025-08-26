@@ -1,5 +1,5 @@
-# Use Python 3.12 slim image
-FROM python:3.12-slim
+# Use Python 3.11 slim image (more stable for numpy compatibility)
+FROM python:3.11-slim
 
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -19,7 +19,7 @@ RUN apt-get update \
 
 # Install Python dependencies
 COPY requirements/ /app/requirements/
-RUN pip install --upgrade pip setuptools wheel
+RUN pip install --upgrade pip setuptools>=68.0.0 wheel
 RUN pip install --no-cache-dir -r requirements/production.txt
 
 # Copy project
