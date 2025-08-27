@@ -55,6 +55,7 @@ class VerseInline(TabularInline):
     max_num = 10  # Limit inline items
     fields = ['number', 'text_arabic_short', 'translation_indonesian_short']
     readonly_fields = ['created_at', 'updated_at', 'text_arabic_short', 'translation_indonesian_short']
+    per_page = 20
 
     def text_arabic_short(self, obj):
         """Show shortened Arabic text."""
