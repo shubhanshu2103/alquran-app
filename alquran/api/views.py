@@ -57,7 +57,7 @@ def search_verses(request):
     verses = Verse.objects.filter(search_query).select_related('surah').prefetch_related('themes').distinct()
 
     # Limit results to prevent overwhelming response
-    limit = int(request.GET.get('limit', 50))
+    limit = int(request.GET.get('limit', 7000))
     verses = verses[:limit]
 
     serializer = VerseSearchSerializer(verses, many=True)
