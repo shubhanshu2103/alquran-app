@@ -257,7 +257,7 @@ class VerseAdmin(ModelAdmin):
         """Display theme names instead of count."""
         themes = obj.themes.all()
         if not themes:
-            return format_html('<span style="color: #999;">No themes</span>')
+            return format_html('<span style="color: #999;">-</span>')
 
         theme_badges = []
         for theme in themes:
