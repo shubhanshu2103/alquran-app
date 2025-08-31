@@ -81,8 +81,8 @@ class SurahAdmin(ModelAdmin):
     """Enhanced admin for Surah model with django-unfold."""
 
     list_display = [
-        'number',
         'display_name_with_flag',
+        'number',
         'revelation_type_badge',
         'verse_count',
         'verses_progress',
@@ -122,9 +122,27 @@ class SurahAdmin(ModelAdmin):
 
     @display(description=_('Name'), ordering='name_arabic')
     def display_name_with_flag(self, obj):
-        """Display name with Islamic symbol."""
+        """Display name with Islamic symbol and clickable link to edit."""
+        surah_url = reverse('admin:alquran_surah_change', args=[obj.pk])
         return format_html(
-            '☪ <strong>{}</strong><br><small>{}</small>',
+            '<a href="{}" style="text-decoration: none; display: inline-block; '
+            'background: linear-gradient(135deg, #2D5A27 0%, #4A7C59 100%); '
+            'color: white; padding: 8px 14px; border-radius: 8px; font-weight: bold; '
+            'transition: all 0.3s ease; box-shadow: 0 2px 6px rgba(45, 90, 39, 0.2); '
+            'min-width: 200px; text-align: center;" '
+            'onmouseover="this.style.transform=\'translateY(-2px)\'; this.style.boxShadow=\'0 4px 12px rgba(45, 90, 39, 0.3)\';" '
+            'onmouseout="this.style.transform=\'translateY(0)\'; this.style.boxShadow=\'0 2px 6px rgba(45, 90, 39, 0.2)\';" '
+            'title="Klik untuk melihat dan mengedit detail surah">'
+            '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;">'
+            '<span style="font-size: 1.2em;">☪</span>'
+            '<div>'
+            '<div style="font-size: 1em; font-weight: bold;">{}</div>'
+            '<div style="font-size: 0.85em; opacity: 0.9;">{}</div>'
+            '</div>'
+            '<span style="font-size: 0.9em;">✏️</span>'
+            '</div>'
+            '</a>',
+            surah_url,
             obj.name_arabic,
             obj.name_english
         )
@@ -215,9 +233,20 @@ class VerseAdmin(ModelAdmin):
 
     @display(description=_('Reference'), ordering='surah__number')
     def display_reference(self, obj):
-        """Display verse reference with link to Verse."""
+        """Display verse reference with clickable link to edit the verse."""
+        verse_url = reverse('admin:alquran_verse_change', args=[obj.pk])
         return format_html(
-            '<span style="color: #2D5A27; font-weight: bold;">{}:{}</span>',
+            '<a href="{}" style="text-decoration: none; display: inline-flex; align-items: center; '
+            'background: linear-gradient(135deg, #2D5A27 0%, #4A7C59 100%); '
+            'color: white; padding: 6px 12px; border-radius: 6px; font-weight: bold; '
+            'transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(45, 90, 39, 0.2);" '
+            'onmouseover="this.style.transform=\'translateY(-1px)\'; this.style.boxShadow=\'0 4px 8px rgba(45, 90, 39, 0.3)\';" '
+            'onmouseout="this.style.transform=\'translateY(0)\'; this.style.boxShadow=\'0 2px 4px rgba(45, 90, 39, 0.2)\';" '
+            'title="Klik untuk melihat dan mengedit detail ayat">'
+            '📖 {}:{} '
+            '<span style="margin-left: 6px; font-size: 0.9em;">✏️</span>'
+            '</a>',
+            verse_url,
             obj.surah.number,
             obj.number
         )
