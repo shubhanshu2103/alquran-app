@@ -17,24 +17,39 @@
 
       <!-- Search Box -->
       <div class="max-w-2xl mx-auto">
-        <div class="relative">
-          <input
-            x-model="searchQuery"
-            @input="performSearch"
-            type="text"
-            placeholder="Masukkan kata kunci untuk mencari surat atau ayat..."
-            class="w-full px-6 py-4 pr-12 text-lg rounded-xl border-0 shadow-lg focus:ring-4 focus:ring-islamic-gold focus:outline-none"
-          >
-          <div class="absolute inset-y-0 right-0 flex items-center pr-4">
-            <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-            </svg>
+        <div class="relative flex gap-3">
+          <div class="flex-1 relative">
+            <input
+              x-model="searchQuery"
+              @keydown.enter="performSearch"
+              @input="if (searchQuery.length === 0) { hasSearched = false; searchResults = []; }"
+              type="text"
+              placeholder="Masukkan kata kunci untuk mencari surat atau ayat..."
+              class="w-full px-6 py-4 pr-12 text-lg rounded-xl border-0 shadow-lg focus:ring-4 focus:ring-islamic-gold focus:outline-none"
+            >
+            <div class="absolute inset-y-0 right-0 flex items-center pr-4">
+              <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+            </div>
           </div>
+          <button
+            @click="performSearch"
+            :disabled="searchQuery.length < 3"
+            :class="searchQuery.length < 3 ? 'bg-gray-500 cursor-not-allowed text-gray-300 border-gray-600' : 'bg-gradient-to-r from-yellow-400 via-yellow-500 to-amber-500 text-gray-900 border-yellow-600'"
+            class="px-8 py-4 font-bold rounded-xl flex items-center space-x-2 shadow-2xl border-2"
+          >
+            <svg :class="searchQuery.length < 3 ? 'w-5 h-5 text-gray-300' : 'w-5 h-5 text-gray-900'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            <span class="font-bold">Cari</span>
+          </button>
         </div>
 
         <!-- Quick Tips -->
         <div class="mt-4 text-white/80 text-sm">
           <p>Contoh pencarian: "rahman", "sholat", "sabar", "rezeki", "fatihah", "baqarah"</p>
+          <p class="mt-1">💡 <em>Tekan Enter atau klik tombol Cari untuk mencari</em></p>
         </div>
       </div>
     </div>
@@ -56,13 +71,20 @@
       </div>
 
       <!-- Results Counter -->
-      <div x-show="!isLoading && searchResults.length > 0" class="text-center">
+      <div x-show="!isLoading && searchResults.length > 0 && hasSearched" class="text-center">
         <p class="text-gray-600">
           Ditemukan <span class="font-semibold text-islamic-green" x-text="searchResults.length"></span>
           hasil yang cocok
         </p>
       </div>      <!-- No Results -->
-      <div x-show="!isLoading && searchQuery.length > 0 && searchResults.length === 0" class="text-center py-8">
+      <div x-show="!isLoading && hasSearched && searchQuery.length > 0 && searchQuery.length < 3" class="text-center py-8">
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+          <h3 class="text-lg font-medium text-blue-800 mb-2">Kata kunci terlalu pendek</h3>
+          <p class="text-blue-700">Silakan masukkan minimal 3 karakter untuk mencari.</p>
+        </div>
+      </div>
+
+      <div x-show="!isLoading && hasSearched && searchQuery.length >= 3 && searchResults.length === 0" class="text-center py-8">
         <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
           <h3 class="text-lg font-medium text-yellow-800 mb-2">Tidak ada hasil ditemukan</h3>
           <p class="text-yellow-700">Coba gunakan kata kunci yang berbeda atau periksa ejaan Anda.</p>
@@ -70,7 +92,7 @@
       </div>
 
       <!-- Verse Results Grid -->
-      <div x-show="!isLoading && searchResults.length > 0" class="space-y-6">
+      <div x-show="!isLoading && searchResults.length > 0 && hasSearched" class="space-y-6">
         <template x-for="verse in searchResults" :key="verse.id">
           <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden">
             <div class="p-6">
@@ -130,7 +152,7 @@
     </div>
 
     <!-- Popular Surahs (when no search) -->
-    <div x-show="searchQuery.length === 0" class="space-y-8">
+    <div x-show="!hasSearched || searchQuery.length === 0" class="space-y-8">
       <div class="text-center">
         <h2 class="text-3xl font-bold text-islamic-blue mb-4">Surat-surat Populer</h2>
         <p class="text-gray-600">Mulai eksplorasi dengan surat-surat yang sering dibaca</p>
@@ -148,7 +170,7 @@
               <p class="text-sm text-gray-600 mb-4" x-text="`${surah.verse_count} ayat`"></p>
               <button
                 @click="selectSurah(surah)"
-                class="w-full bg-islamic-green hover:bg-islamic-blue text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200"
+                class="w-full bg-islamic-green hover:bg-islamic-blue text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 border border-islamic-green hover:border-islamic-blue"
               >
                 Lihat Detail
               </button>
@@ -344,6 +366,7 @@ function quranSearch() {
     selectedVerse: null,
     searchResults: [],
     popularSurahs: [],
+    hasSearched: false,
 
     init() {
       // Load popular surahs from API
@@ -397,16 +420,13 @@ function quranSearch() {
     },
 
     async performSearch() {
-      if (this.searchQuery.length === 0) {
-        this.searchResults = [];
+      if (this.searchQuery.length < 3) {
+        // Don't perform search if query is too short
         return;
       }
 
-      if (this.searchQuery.length < 3) {
-        return; // Wait for at least 3 characters
-      }
-
       this.isLoading = true;
+      this.hasSearched = true;
 
       try {
         // Always use verses endpoint for unified search
@@ -443,15 +463,6 @@ function quranSearch() {
 
     selectVerse(verse) {
       this.selectedVerse = verse;
-    },
-
-    // Debounced search function
-    debounceTimer: null,
-    debouncedSearch() {
-      clearTimeout(this.debounceTimer);
-      this.debounceTimer = setTimeout(() => {
-        this.performSearch();
-      }, 300);
     }
   }
 }
