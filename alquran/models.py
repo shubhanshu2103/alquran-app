@@ -177,8 +177,8 @@ class Verse(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = _("Verse")
-        verbose_name_plural = _("Verses")
+        verbose_name = _("Ayah")
+        verbose_name_plural = _("Ayat")
         ordering = ['surah__number', 'number']
         unique_together = ['surah', 'number']
         indexes = [
